@@ -1,0 +1,1807 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    list-style: none;
+    text-decoration: none;
+    scroll-behavior: smooth;
+    font-family: "Montserrat", sans-serif;
+}
+
+:root{
+    --text-color:#ffff;
+    --primary-color:#000000;
+    --secoundry-color:#fd6500;
+    --third-color:#fec50d;
+    --bg-color:#171717;
+    --btn-color:#202020;
+    --hov-color:#d45500;
+    --para-color:#b4b4b4;
+
+    --h1-font:5rem;
+    --h2-font:3.125rem;
+    --h3-font:2.813rem;
+    --h4-font:2.5rem;
+    --h5-font:1.25rem;
+    --h6-font:1.125rem;
+    --sm-font:2.188rem;
+    --md-font:1.563rem;
+    --p-font:1rem;
+}
+body{
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}
+header{
+    position: fixed;
+    width: 100%;
+    top:0;
+    right:0;
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 10%;
+    background-color: transparent;
+}
+
+.movie-icon i{
+    color: var(--text-color);
+    font-size: var(--md-font);
+}
+
+.navigation a{
+    color:var(--para-color);
+    font-size: var(--p-font);
+    font-weight: 500;
+    text-transform: capitalize;
+    padding: 10px 18px;
+    transition: all .42s;
+}
+
+.navigation a:hover{
+    color: var(--secoundry-color);
+}
+
+.head-btn{
+    display: flex;
+    align-items: center;
+}
+
+.nav-btn{
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-color);
+    font-size: var(--p-font);
+    text-transform: capitalize;
+    font-weight: 500;
+    background-color: var(--secoundry-color);
+    padding: 10px 20px;
+    gap: 8px;
+    transition: all .42s;
+}
+
+.nav-btn span i{
+    color: var(--text-color);
+    font-size: var(--h5-font);
+    rotate: 150deg;
+    transition: all .42s;
+}
+
+.nav-btn:hover{
+    background-color: var(--hov-color);
+}
+
+.nav-btn:hover i{
+    rotate: 180deg;
+}
+
+#menu-icon{
+    color: var(--text-color);
+    font-size: var(--sm-font);
+    z-index: 10001;
+    cursor: pointer;
+    margin-left: 12px;
+    display: none;
+}
+
+section{
+    padding: 80px 10% 60px;
+}
+
+.home-page{
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    background-image: url(image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg);
+    background-size: cover;
+    background-position: center center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    margin: 0;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    animation: slide 35s infinite ease-in-out;
+}
+
+.home-page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 1;
+}
+
+.home-text, 
+.home-icon {
+    position: relative;
+    z-index: 2;
+}
+
+.home-text {
+    flex: 1;
+}
+
+.movie-text-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.m1 {
+    position: relative;
+    width: 100%;
+    animation: text1 35s infinite ease-in-out;
+}
+
+.m2, .m3 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.m2 { animation: text2 35s infinite ease-in-out; }
+.m3 { animation: text3 35s infinite ease-in-out; }
+
+.m3 h1 {
+    font-size: 3.2rem;
+}
+.home-text .m3 h1 {
+    font-size: 2.8rem;
+    white-space: nowrap;
+}
+
+.movie-text-wrapper {
+    margin-bottom: 35px;
+}
+@keyframes slide {
+    0%, 29%   { background-image: url(image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg); }
+    33%, 62%  { background-image: url(image-file/ncNMAhxUTpiX42NWbudCwGnIuip.jpg); }
+    66%, 95%  { background-image: url(image-file/4IwoYgyFdBCELwCr9VmEH1u0wwF.jpg); }
+    100%      { background-image: url(image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg); }
+}
+
+@keyframes text1 {
+    0%, 28%     { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    31%, 97%    { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+    100%        { opacity: 1; transform: translateY(0); pointer-events: auto; }
+}
+
+@keyframes text2 {
+    0%, 31%     { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    34%, 61%    { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    64%, 100%   { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+}
+
+@keyframes text3 {
+    0%, 64%     { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    67%, 94%    { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    97%, 100%   { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+}
+
+.home-top{
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.top-1 h4{
+    color: var(--primary-color);
+    font-size: var(--p-font);
+    text-transform: capitalize;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    padding: 6px 10px;
+    border: 1px solid var(--third-color);
+    background-color: var(--third-color);
+}
+
+.top-2 h4{
+    color: var(--text-color);
+    font-size: var(--p-font);
+    text-transform: capitalize;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    padding: 6px 10px;
+    border: 1px solid var(--text-color);
+}
+
+.top-3 h4{
+    color: var(--text-color);
+    font-size: var(--p-font);
+    text-transform: capitalize;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+.home-text h1{
+    color: var(--text-color);
+    font-size: var(--h1-font);
+    text-transform: capitalize;
+    font-weight: 700;
+    margin-bottom: 25px;
+}
+
+.home-text p{
+    max-width: 550px;
+    color: var(--para-color);
+    font-size: var(--p-font);
+    font-weight: 400;
+    line-height: 1.55;
+    margin-bottom: 25px;
+}
+
+.detls{
+    margin-bottom: 40px;
+}
+
+.detls-1{
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+    gap: 8px;
+}
+
+.detls-1 h3{
+    color: var(--text-color);
+    font-size: var(--h6-font);
+    font-weight: 400;
+    letter-spacing: 0.5px;
+}
+
+.detls-1 .diff{
+    color: var(--para-color);
+}
+
+.btn-ratting{
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.home-btn a{
+    background-color: transparent;
+    border: 1px solid var(--text-color);
+    transition: all .42s;
+}
+
+.home-btn a:hover{
+    border: 1px solid var(--hov-color);
+}
+
+.web-star{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.web-star i{
+    color: var(--third-color);
+    font-size: var(--h5-font);
+}
+
+.web-star h3{
+    color: var(--text-color);
+    font-size: var(--h6-font);
+    font-weight: 500;
+}
+
+.web-star h5{
+    color: var(--para-color);
+    font-size: var(--h6-font);
+    font-weight: 400;
+}
+
+.play-icon{
+    display: flex;
+    align-items: center;
+    margin-right: 100px;
+}
+
+.home-icon i{
+    width: 80px;
+    height: 80px;
+    border: 2px solid var(--para-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-color);
+    border-radius: 50%;
+    font-size: var(--h2-font);
+    margin-right: 15px;
+    transition: all .42s;
+}
+
+.home-icon span{
+    color: var(--para-color);
+    font-size: var(--h6-font);
+    text-transform: uppercase;
+    font-weight: 400;
+}
+
+.home-icon i:hover{
+    border: 2px solid var(--text-color);
+}
+
+
+
+.movie-page {
+    padding: 110px 8% 60px;
+    background-color: var(--bg-color);
+    min-height: 100vh;
+}
+.movie-layout{
+    display: flex;
+    align-items: flex-start;
+    min-height: 100vh;
+}
+.filter-sidebar{
+        width: 240px;
+        flex-shrink: 0;
+    background: linear-gradient(180deg, #332920 0%, #201f24 100%);
+    border: 1px solid rgba(255,255,255 , 0.06);
+    border-radius: 18px;
+    padding: 24px 20px;
+}
+
+.filter-group{
+    margin-bottom: 22px;
+}
+
+
+.filter-group h3{
+    color: var(--text-color);
+    font-size: var(--h6-font);
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+
+.filter-group label{
+    display: flex;
+    align-items: center;
+    font-size: 0.88rem;
+    gap: 10px;
+    color: var(--para-color);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.filter-group label:hover{
+    color: var(--text-color);
+}
+
+
+.filter-group input[type="checkbox"],
+.filter-group input[type="radio"]{
+    accent-color: var(--secoundry-color);
+    height:15px ;
+    width: 15px;
+    cursor: pointer;
+}
+
+.apply-btn{
+    width: 100%;
+    border: none;
+    border-radius: 25px;
+    padding: 11px;
+    cursor: pointer;
+    background-color: var(--secoundry-color);
+    color: var(--primary-color);
+    transition: background-color 0.3s;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.apply-btn:hover{
+    background-color: var(--secoundry-color);
+    color: var(--text-color)
+}
+
+
+.movie-content{
+    flex: 1px;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+
+
+.featured-banner{
+    position: relative;
+    border-radius: 18px;
+    padding: 24px 30px;
+    justify-content: space-between;
+    overflow: hidden;
+    height: 270px;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction:column ;
+}
+
+.featured-banner::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,rgba(0,0,0,0.75) 0%,rgba(0,0,0,0.25) 100%);
+    z-index: 1;
+}
+
+
+.banner-badge,
+.banner-info{
+    position: relative;
+    z-index: 2;
+}
+
+.banner-badge{
+
+    align-self:flex-start;
+    background-color:rgba(0,0,0,0.65) ;
+    padding:6px 16px ;
+    border: 1px solid rgba(255,101,0,0.4);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--secoundry-color);
+}
+
+
+.banner-info{
+    display:flex ;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.banner-info h2{
+    color: var(--text-color);
+    font-size:2.2rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+
+.banner-info h2 span{
+    display: flex;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    color: var(--para-color);
+    margin-top: 4px;
+}
+
+
+.m-card img {
+    width: 100%;
+    height: 175px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 14px;
+}
+
+
+.banner-btns{
+    display: flex;
+    gap: 12px;
+}
+
+.btn-filled,.btn-outline{
+    padding: 10px 22px;
+    border-radius: 25px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+
+
+.btn-filled{
+    background-color:var(--secoundry-color) ;
+    color: var(--primary-color);
+}
+
+.btn-filled:hover{
+    background-color: var(--hov-color);
+    color: var(--text-color);
+}
+
+.btn-outline{
+    background-color: rgba(0,0,0,0.55);
+    color: var(--secoundry-color);
+    border: 1px solid var(--secoundry-color);
+}
+
+.btn-outline:hover{
+    background-color: var(--secoundry-color);
+    color: var(--primary-color);
+}
+
+.movies-grid{
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 22px;
+}
+.m-card{
+    background-color:#222126 ;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 18px;
+    padding: 16px;
+    transition: transform 0.3s ease ,border-color 0.3s ease;
+}
+
+
+.m-card:hover{
+    transform: translateY(-5px);
+    border-color: var(--secoundry-color);
+}
+
+
+.m-card h3{
+    color: var(--text-color);
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+
+
+.m-card p{
+    color: var(--para-color);
+    font-size: 0.82rem;
+    margin-bottom: 18px;
+}
+
+
+.m-card footer{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.m-price{
+    color: var(--secoundry-color);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+
+.m-buy-btn{
+    background-color:var(--secoundry-color) ;
+    color: var(--primary-color);
+    border-radius: 20px;
+    padding: 8px 18px;
+    transition: background-color 0.3s;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.m-buy-btn:hover{
+    background-color: var(--hov-color);
+    color: var(--text-color);
+}
+
+/* 1. تحسين الهيدر وتمييز الصفحة النشطة */
+header {
+    background-color: rgba(23, 23, 23, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.navigation a.active {
+    color: var(--secoundry-color);
+    font-weight: 600;
+}
+
+/* 2. لمعة دافئة للقائمة الجانبية وتنسيق مربعات الاختيار */
+.filter-sidebar {
+    background: radial-gradient(circle at top left, #3d2c1e 0%, #201f24 65%);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.filter-group input[type="checkbox"],
+.filter-group input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 15px;
+    height: 15px;
+    border: 1.5px solid #777;
+    background-color: rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-group input[type="checkbox"] {
+    border-radius: 4px;
+}
+
+.filter-group input[type="radio"] {
+    border-radius: 50%;
+}
+
+.filter-group input[type="checkbox"]:checked,
+.filter-group input[type="radio"]:checked {
+    background-color: var(--secoundry-color);
+    border-color: var(--secoundry-color);
+    box-shadow: 0 0 8px rgba(253, 101, 0, 0.5);
+}
+
+/* 3. تكبير صور البطاقات وإضافة ظل سينمائي */
+.m-card {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.m-card img {
+    height: 230px;
+}
+
+/* 4. تحسين توازن البانر العلوي */
+.featured-banner {
+    height: 290px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+.m-card{
+    position: relative;
+}
+
+/* زر القلب فوق صورة البطاقة */
+.m-card {
+    position: relative;
+}
+
+.fav-btn {
+    position: absolute;
+    top: 26px;
+    right: 26px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background-color: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+    color: var(--text-color);
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 5;
+}
+
+.fav-btn:hover {
+    transform: scale(1.1);
+}
+
+.fav-btn.active {
+    color: #ff3b30;
+}
+
+/* قسم المفضلة Favorite */
+.favorite-page {
+    display: block;
+    padding: 110px 8% 60px;
+    background-color: var(--bg-color);
+    min-height: 100vh;
+}
+
+.fav-title {
+    color: var(--text-color);
+    font-size: 2rem;
+    margin-bottom: 25px;
+}
+
+.empty-msg {
+    color: var(--para-color);
+    font-size: 1rem;
+}
+
+/* ================= نافذة اختيار المقاعد والحجز ================= */
+.booking-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 20000;
+    padding: 20px;
+}
+
+.booking-modal-overlay.open {
+    display: flex;
+}
+
+.booking-modal {
+    background: #201f24;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 540px;
+    padding: 26px;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    animation: popIn 0.25s ease;
+}
+
+@keyframes popIn {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.close-modal-btn {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    color: var(--text-color);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+}
+
+.close-modal-btn:hover {
+    background: var(--secoundry-color);
+}
+
+.modal-movie-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+    padding-right: 30px;
+}
+
+.modal-movie-header img {
+    width: 65px;
+    height: 85px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.modal-movie-header h3 {
+    color: var(--text-color);
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+}
+
+.modal-movie-header p {
+    color: var(--para-color);
+    font-size: 0.85rem;
+}
+
+.modal-movie-header span {
+    color: var(--secoundry-color);
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+/* اختيار اليوم والوقت */
+.selector-row {
+    margin-bottom: 14px;
+}
+
+.selector-row label {
+    display: block;
+    color: var(--para-color);
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+}
+
+.pill-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pill-btn {
+    background: #2b2a30;
+    color: var(--para-color);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.pill-btn.active {
+    background: var(--secoundry-color);
+    color: var(--primary-color);
+    font-weight: 700;
+    border-color: var(--secoundry-color);
+}
+
+/* شاشة السينما والمقاعد */
+.screen-wrapper {
+    margin: 18px 0 14px;
+    text-align: center;
+}
+
+.cinema-screen {
+    height: 8px;
+    width: 75%;
+    margin: 0 auto 6px;
+    background: linear-gradient(90deg, transparent, var(--secoundry-color), transparent);
+    border-radius: 50%;
+    box-shadow: 0 6px 18px rgba(253, 101, 0, 0.65);
+}
+
+.screen-wrapper small {
+    color: var(--para-color);
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.seats-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 8px;
+    max-width: 360px;
+    margin: 14px auto;
+}
+
+.seat {
+    height: 30px;
+    background: #2f2e36;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 7px 7px 3px 3px;
+    color: var(--para-color);
+    font-size: 0.68rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.seat:nth-child(8n + 4) {
+    margin-right: 12px; /* ممر الوسط */
+}
+
+.seat:hover:not(.occupied) {
+    border-color: var(--secoundry-color);
+    color: var(--text-color);
+}
+
+.seat.selected {
+    background: var(--secoundry-color);
+    color: var(--primary-color);
+    font-weight: 700;
+    border-color: var(--secoundry-color);
+}
+
+.seat.occupied {
+    background: #151418;
+    color: #444;
+    border-color: #222;
+    cursor: not-allowed;
+}
+
+.seat-legend {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-bottom: 18px;
+    font-size: 0.78rem;
+    color: var(--para-color);
+}
+
+.seat-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-box {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.legend-box.avail { background: #2f2e36; border: 1px solid rgba(255,255,255,0.15); }
+.legend-box.sel { background: var(--secoundry-color); }
+.legend-box.occ { background: #151418; border: 1px solid #222; }
+
+.modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.total-info p {
+    color: var(--para-color);
+    font-size: 0.8rem;
+}
+
+.total-info h4 {
+    color: var(--secoundry-color);
+    font-size: 1.35rem;
+}
+
+.confirm-book-btn {
+    background: var(--secoundry-color);
+    color: var(--primary-color);
+    border: none;
+    padding: 11px 24px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.confirm-book-btn:hover {
+    background: var(--hov-color);
+    color: var(--text-color);
+}
+
+/* شاشة نجاح الحجز والباركود الفوري */
+.success-ticket-box {
+    text-align: center;
+    padding: 10px 0;
+}
+
+.success-ticket-box i.check-icon {
+    font-size: 3rem;
+    color: #2ecc71;
+    margin-bottom: 8px;
+}
+
+.success-ticket-box h3 {
+    color: var(--text-color);
+    font-size: 1.35rem;
+    margin-bottom: 6px;
+}
+
+.success-ticket-box p {
+    color: var(--para-color);
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+}
+
+.barcode-preview {
+    background: #ffffff;
+    padding: 14px 18px;
+    border-radius: 12px;
+    display: inline-block;
+    margin-bottom: 18px;
+}
+
+.success-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* ================= صفحة My Booking ================= */
+.booking-page {
+    padding: 110px 8% 60px;
+    background-color: var(--bg-color);
+    min-height: 100vh;
+}
+
+.booking-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.booking-header h2 {
+    color: var(--text-color);
+    font-size: 2rem;
+}
+
+.tickets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.ticket-card {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    background: linear-gradient(135deg, #252429 0%, #1d1c21 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.ticket-left {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    flex: 1;
+    align-items: center;
+}
+
+.ticket-left img {
+    width: 115px;
+    height: 155px;
+    object-fit: cover;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.ticket-details h3 {
+    color: var(--text-color);
+    font-size: 1.35rem;
+    margin-bottom: 6px;
+}
+
+.ticket-badge {
+    display: inline-block;
+    background: rgba(253, 101, 0, 0.15);
+    color: var(--secoundry-color);
+    border: 1px solid rgba(253, 101, 0, 0.4);
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.ticket-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    color: var(--para-color);
+    font-size: 0.88rem;
+    margin-bottom: 12px;
+}
+
+.ticket-meta span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ticket-meta i {
+    color: var(--secoundry-color);
+    font-size: 1.05rem;
+}
+
+.ticket-seats-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.seat-tag {
+    background: var(--secoundry-color);
+    color: var(--primary-color);
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 3px 10px;
+    border-radius: 6px;
+}
+
+.ticket-right {
+    width: 260px;
+    border-left: 2px dashed rgba(255, 255, 255, 0.15);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+/* دوائر قص التذكرة */
+.ticket-right::before,
+.ticket-right::after {
+    content: "";
+    position: absolute;
+    left: -11px;
+    width: 20px;
+    height: 20px;
+    background: var(--bg-color);
+    border-radius: 50%;
+}
+
+.ticket-right::before { top: -10px; }
+.ticket-right::after { bottom: -10px; }
+
+.ticket-barcode-box {
+    background: #ffffff;
+    padding: 10px 14px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.ticket-price-tag {
+    color: var(--text-color);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.cancel-ticket-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 59, 48, 0.5);
+    color: #ff453a;
+    padding: 5px 14px;
+    border-radius: 15px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.cancel-ticket-btn:hover {
+    background: #ff453a;
+    color: #fff;
+}
+
+@media (max-width: 768px) {
+    .ticket-card { flex-direction: column; }
+    .ticket-right {
+        width: 100%;
+        border-left: none;
+        border-top: 2px dashed rgba(255, 255, 255, 0.15);
+    }
+    .ticket-right::before, .ticket-right::after { display: none; }
+}
+/* ================= صفحة Seat Layout ================= */
+.seat-layout-page {
+    padding: 110px 8% 60px;
+    background-color: var(--bg-color);
+    min-height: 100vh;
+}
+
+.layout-top-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.layout-top-header h2 {
+    color: var(--text-color);
+    font-size: 2.1rem;
+    margin-bottom: 8px;
+}
+
+.layout-top-header p {
+    color: var(--para-color);
+    font-size: 0.95rem;
+}
+
+/* أزرار التبديل بين القاعات */
+.hall-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.hall-tab-btn {
+    background: #222126;
+    color: var(--para-color);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px 26px;
+    border-radius: 30px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.hall-tab-btn:hover {
+    border-color: var(--secoundry-color);
+    color: var(--text-color);
+}
+
+.hall-tab-btn.active {
+    background: var(--secoundry-color);
+    color: var(--primary-color);
+    border-color: var(--secoundry-color);
+    box-shadow: 0 6px 20px rgba(253, 101, 0, 0.35);
+}
+
+/* شريط مميزات القاعة المختارة */
+.hall-info-bar {
+    max-width: 920px;
+    margin: 0 auto 28px;
+    background: linear-gradient(135deg, #2b231d 0%, #201f24 100%);
+    border: 1px solid rgba(253, 101, 0, 0.25);
+    border-radius: 16px;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.hall-features {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.hall-features span {
+    color: var(--text-color);
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.hall-features i {
+    color: var(--secoundry-color);
+    font-size: 1.15rem;
+}
+
+.hall-price-badge {
+    background: rgba(253, 101, 0, 0.15);
+    color: var(--secoundry-color);
+    border: 1px solid var(--secoundry-color);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+/* تقسيم القاعة + ملخص الحجز */
+.auditorium-wrapper {
+    max-width: 1050px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    gap: 28px;
+    align-items: start;
+}
+
+.cinema-auditorium {
+    background: #1d1c21;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 20px;
+    padding: 28px 20px;
+    text-align: center;
+    overflow-x: auto;
+}
+
+.curved-screen {
+    width: 72%;
+    height: 12px;
+    margin: 0 auto 8px;
+    border-top: 4px solid var(--secoundry-color);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    box-shadow: 0 -8px 25px rgba(253, 101, 0, 0.55);
+}
+
+.screen-label {
+    color: var(--para-color);
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 26px;
+    display: block;
+}
+
+.auditorium-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.aud-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.row-letter {
+    width: 22px;
+    color: var(--para-color);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.aud-seat {
+    width: 32px;
+    height: 30px;
+    background: #2c2b33;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px 8px 3px 3px;
+    color: var(--para-color);
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* ممر الوسط بعد المقعد الخامس */
+.aud-seat.aisle-gap {
+    margin-right: 18px;
+}
+
+/* مقاعد VIP الخلفية */
+.aud-seat.vip-seat {
+    border-color: rgba(254, 197, 13, 0.55);
+    color: var(--third-color);
+}
+
+.aud-seat:hover:not(.occupied) {
+    transform: translateY(-2px);
+    border-color: var(--secoundry-color);
+    color: var(--text-color);
+}
+
+.aud-seat.selected {
+    background: var(--secoundry-color);
+    color: var(--primary-color);
+    font-weight: 700;
+    border-color: var(--secoundry-color);
+}
+
+.aud-seat.occupied {
+    background: #141317;
+    color: #3d3d3d;
+    border-color: #222;
+    cursor: not-allowed;
+}
+
+.aud-legend {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.8rem;
+    color: var(--para-color);
+}
+
+.aud-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-box.vip-box {
+    background: #2c2b33;
+    border: 1px solid var(--third-color);
+}
+
+/* بطاقة ملخص الحجز الجانبية */
+.seat-summary-card {
+    background: #222126;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 22px;
+}
+
+.seat-summary-card h3 {
+    color: var(--text-color);
+    font-size: 1.2rem;
+    margin-bottom: 16px;
+}
+
+.summary-field {
+    margin-bottom: 14px;
+}
+
+.summary-field label {
+    display: block;
+    color: var(--para-color);
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+}
+
+.summary-select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #2c2b33;
+    color: var(--text-color);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.88rem;
+    outline: none;
+}
+
+.summary-seats-box {
+    min-height: 42px;
+    background: #19181d;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    color: var(--para-color);
+    font-size: 0.82rem;
+}
+
+.summary-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 18px 0;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.summary-total-row span {
+    color: var(--para-color);
+    font-size: 0.9rem;
+}
+
+.summary-total-row strong {
+    color: var(--secoundry-color);
+    font-size: 1.45rem;
+}
+
+@media (max-width: 900px) {
+    .auditorium-wrapper {
+        grid-template-columns: 1fr;
+    }
+}
+/* ================= صفحة Movie Details ================= */
+.details-page {
+    padding: 105px 8% 60px;
+    background-color: var(--bg-color);
+    min-height: 100vh;
+}
+
+/* شريط اختيار الفيلم في الأعلى */
+.movie-switcher-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    background: #201f24;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 14px 22px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+}
+
+.movie-switcher-bar span {
+    color: var(--text-color);
+    font-size: 0.95rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.movie-switcher-bar span i {
+    color: var(--secoundry-color);
+    font-size: 1.25rem;
+}
+
+.details-movie-select {
+    background: #2c2b33;
+    color: var(--text-color);
+    border: 1px solid rgba(253, 101, 0, 0.45);
+    padding: 10px 18px;
+    border-radius: 25px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    min-width: 260px;
+    outline: none;
+    cursor: pointer;
+}
+
+/* حاوية تفاصيل الفيلم الرئيسية */
+.details-hero-card {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+}
+
+.details-hero-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(18, 18, 22, 0.96) 0%, rgba(18, 18, 22, 0.88) 55%, rgba(18, 18, 22, 0.72) 100%);
+    z-index: 1;
+}
+
+.details-hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 34px;
+    padding: 36px;
+    align-items: flex-start;
+}
+
+.details-poster {
+    width: 280px;
+    height: 400px;
+    object-fit: cover;
+    border-radius: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6);
+    flex-shrink: 0;
+}
+
+.details-info-col {
+    flex: 1;
+}
+
+.details-badges {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.badge-gold {
+    background: var(--third-color);
+    color: var(--primary-color);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.badge-outline {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: var(--text-color);
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+.badge-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--third-color);
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-left: 6px;
+}
+
+.details-info-col h1 {
+    color: var(--text-color);
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    line-height: 1.15;
+}
+
+.details-genres {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.genre-chip {
+    background: rgba(253, 101, 0, 0.14);
+    color: var(--secoundry-color);
+    border: 1px solid rgba(253, 101, 0, 0.35);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.details-story {
+    color: var(--para-color);
+    font-size: 0.96rem;
+    line-height: 1.7;
+    max-width: 720px;
+    margin-bottom: 22px;
+}
+
+.details-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 26px;
+}
+
+.meta-item span {
+    display: block;
+    color: var(--para-color);
+    font-size: 0.78rem;
+    margin-bottom: 4px;
+}
+
+.meta-item strong {
+    color: var(--text-color);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.details-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.details-book-btn {
+    background: var(--secoundry-color);
+    color: var(--primary-color);
+    border: none;
+    padding: 13px 28px;
+    border-radius: 30px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.3s;
+}
+
+.details-book-btn:hover {
+    background: var(--hov-color);
+    color: var(--text-color);
+}
+
+.details-trailer-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-color);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.3s;
+}
+
+.details-trailer-btn:hover {
+    border-color: var(--secoundry-color);
+    color: var(--secoundry-color);
+}
+
+.details-fav-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--text-color);
+    font-size: 1.35rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.details-fav-btn.active {
+    color: #ff3b30;
+    border-color: #ff3b30;
+    background: rgba(255, 59, 48, 0.12);
+}
+
+/* نافذة الإعلان التشويقي Trailer */
+.trailer-box {
+    background: #141317;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+}
+
+.trailer-screen-sim {
+    width: 100%;
+    height: 240px;
+    border-radius: 12px;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 14px 0;
+    overflow: hidden;
+}
+
+.trailer-screen-sim::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+}
+
+.trailer-screen-sim * {
+    position: relative;
+    z-index: 2;
+}
+
+.trailer-screen-sim i {
+    font-size: 3.5rem;
+    color: var(--secoundry-color);
+    margin-bottom: 8px;
+}
+
+@media (max-width: 850px) {
+    .details-hero-inner {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    .details-poster {
+        width: 230px;
+        height: 330px;
+    }
+    .details-badges,
+    .details-genres,
+    .details-actions {
+        justify-content: center;
+    }
+    .details-info-col h1 {
+        font-size: 1.9rem;
+    }
+}
+header {
+    z-index: 9999 !important;
+}

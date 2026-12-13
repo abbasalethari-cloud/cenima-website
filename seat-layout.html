@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seat Layout - Cinema Ticket</title>
+    <link rel="stylesheet" href="teckit.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>            
+        <div class="heade-img">
+            <a href="index.html" class="movie-icon">
+                <i class="bx bxs-camera-movie"></i>
+            </a>
+        </div>
+        <ul class="navigation">
+            <a href="index.html">home</a>
+            <a href="movie.html">movie</a>
+            <a href="Favorite.html">Favorite</a>
+            <a href="movie-details.html">Movie Details</a>
+            <a href="my-booking.html">My booking</a>
+            <a href="seat-layout.html" class="active">Seat layout</a>
+        </ul>
+
+        <div class="head-btn">
+            <a href="#" class="nav-btn">
+                lets chat <span><i class="bx bx-left-arrow-alt"></i></span>
+            </a>
+            <div class="bx bx-menu-alt-right" id="menu-icon"></div>
+        </div>
+    </header>
+
+    <section class="seat-layout-page">
+        <div class="layout-top-header">
+            <h2>Cinema Halls & Seat Layout</h2>
+            <p>Explore our screening rooms, compare seat tiers, and reserve your favorite spot directly</p>
+        </div>
+
+        <!-- اختيار نوع القاعة -->
+        <div class="hall-tabs" id="hallTabs">
+            <button type="button" class="hall-tab-btn active" data-hall="platinum">
+                <i class='bx bxs-crown'></i> Platinum Hall
+            </button>
+            <button type="button" class="hall-tab-btn" data-hall="gold">
+                <i class='bx bxs-star'></i> Gold Hall
+            </button>
+            <button type="button" class="hall-tab-btn" data-hall="silver">
+                <i class='bx bx-film'></i> Silver Hall
+            </button>
+        </div>
+
+        <!-- مميزات القاعة -->
+        <div class="hall-info-bar" id="hallInfoBar"></div>
+
+        <!-- مخطط المقاعد + ملخص الحجز -->
+        <div class="auditorium-wrapper">
+            <div class="cinema-auditorium">
+                <div class="curved-screen"></div>
+                <span class="screen-label">Cinema Screen</span>
+
+                <div class="auditorium-rows" id="auditoriumRows"></div>
+
+                <div class="aud-legend">
+                    <span><i class="legend-box avail"></i> Standard</span>
+                    <span><i class="legend-box vip-box"></i> VIP Row (+5$)</span>
+                    <span><i class="legend-box sel"></i> Selected</span>
+                    <span><i class="legend-box occ"></i> Occupied</span>
+                </div>
+            </div>
+
+            <!-- بطاقة الحجز السريع -->
+            <div class="seat-summary-card">
+                <h3>Quick Seat Reservation</h3>
+
+                <div class="summary-field">
+                    <label>Choose Movie:</label>
+                    <select class="summary-select" id="movieSelect">
+                        <option value="Avengers: Doomsday|image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg">Avengers: Doomsday</option>
+                        <option value="Odyssey|image-file/dZI4Ek4qc2Fib2G1zFkGhKKuc6j.jpg">Odyssey</option>
+                        <option value="Dune: Part Three|image-file/pYSYw1r4WiwHa0IDol5MwpiKX1M.jpg">Dune: Part Three</option>
+                        <option value="Dune|image-file/jYEW5xZkZk2WTrdbMGAPFuBqbDc.jpg">Dune</option>
+                        <option value="Spider-Man: Brand New Day|image-file/sLmxlE3yP2ef4DY6LuXZR0xpEe6.jpg">Spider-Man: Brand New Day</option>
+                        <option value="Dune: Part Two|image-file/l6b9YZEokZl1nt7q0pprrur6btG.jpg">Dune: Part Two</option>
+                        <option value="Ebenezer|image-file/oveb9ughaDh4GkjmVHvSgFnEzlM.jpg">Ebenezer</option>
+                        <option value="Frozen II|image-file/cf7cL3raEGYTGa3qT8LOas7QWgN.jpg">Frozen II</option>
+                        <option value="Mary and the Witch's Flower|image-file/wdjW11Tp4w9EfDBxbjyBJvDVHDA.jpg">Mary and the Witch's Flower</option>
+                        <option value="Above The Below|image-file/ncNMAhxUTpiX42NWbudCwGnIuip.jpg">Above The Below</option>
+                        <option value="The Thomas Crown Affair|image-file/4IwoYgyFdBCELwCr9VmEH1u0wwF.jpg">The Thomas Crown Affair</option>
+                        <option value="About My Father|image-file/6IfsmHoVWwgJwzxA9DLim2XZbSn.jpg">About My Father</option>
+                        <option value="The Hunger Games|image-file/3JCU7NkZeljHmEVgGGhfWouuewP.jpg">The Hunger Games</option>
+                    </select>
+                </div>
+
+                <div class="summary-field">
+                    <label>Date:</label>
+                    <select class="summary-select" id="dateSelect">
+                        <option value="Today" selected>Today</option>
+                        <option value="Tomorrow">Tomorrow</option>
+                        <option value="Friday">Friday</option>
+                    </select>
+                </div>
+
+                <div class="summary-field">
+                    <label>Showtime:</label>
+                    <select class="summary-select" id="timeSelect">
+                        <option value="01:30 PM">01:30 PM</option>
+                        <option value="04:30 PM">04:30 PM</option>
+                        <option value="07:30 PM" selected>07:30 PM</option>
+                        <option value="10:30 PM">10:30 PM</option>
+                    </select>
+                </div>
+
+                <div class="summary-field">
+                    <label>Selected Seats:</label>
+                    <div class="summary-seats-box" id="summarySeatsBox">No seats selected yet</div>
+                </div>
+
+                <div class="summary-total-row">
+                    <span>Total Amount:</span>
+                    <strong id="summaryTotalPrice">0$</strong>
+                </div>
+
+                <button type="button" class="confirm-book-btn" style="width:100%;" id="bookFromLayoutBtn">
+                    Confirm & Go to My Booking
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const hallsData = {
+            platinum: {
+                name: 'Screen : Platinum',
+                basePrice: 15,
+                features: [
+                    { icon: 'bx-chair', text: 'Luxury Leather Recliners' },
+                    { icon: 'bx-volume-full', text: 'Dolby Atmos 3D Sound' },
+                    { icon: 'bx-dish', text: 'In-Seat Food & Drink Service' }
+                ],
+                occupied: ['B5', 'B6', 'C4', 'D7', 'E5', 'E6']
+            },
+            gold: {
+                name: 'Screen : Gold',
+                basePrice: 10,
+                features: [
+                    { icon: 'bx-expand-alt', text: 'Extra Legroom Comfort' },
+                    { icon: 'bx-tv', text: '4K Laser Projection' },
+                    { icon: 'bx-cool', text: 'Climate Controlled Zone' }
+                ],
+                occupied: ['A3', 'A4', 'C6', 'C7', 'F2']
+            },
+            silver: {
+                name: 'Screen : Silver',
+                basePrice: 5,
+                features: [
+                    { icon: 'bx-happy', text: 'Cozy Standard Seating' },
+                    { icon: 'bx-speaker', text: 'Surround Digital Audio' },
+                    { icon: 'bx-purchase-tag', text: 'Best Value Tickets' }
+                ],
+                occupied: ['B2', 'B3', 'D4', 'D5', 'E8']
+            }
+        };
+
+        let currentHallKey = 'platinum';
+        let selectedSeats = [];
+
+        function renderHall() {
+            const hall = hallsData[currentHallKey];
+            const movieVal = document.getElementById('movieSelect').value.split('|')[0];
+
+            const infoBar = document.getElementById('hallInfoBar');
+            infoBar.innerHTML = `
+                <div class="hall-features">
+                    ${hall.features.map(f => `<span><i class='bx ${f.icon}'></i> ${f.text}</span>`).join('')}
+                </div>
+                <span class="hall-price-badge">Base Ticket: ${hall.basePrice}$</span>
+            `;
+
+            const existingBookings = JSON.parse(localStorage.getItem('myBookings') || '[]');
+            const bookedForMovie = existingBookings
+                .filter(b => b.title === movieVal)
+                .flatMap(b => b.seats);
+
+            const allOccupied = [...hall.occupied, ...bookedForMovie];
+
+            const rows = ['A', 'B', 'C', 'D', 'E', 'F'];
+            const container = document.getElementById('auditoriumRows');
+            container.innerHTML = '';
+
+            rows.forEach(row => {
+                const isVipRow = (row === 'E' || row === 'F');
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'aud-row';
+
+                let seatsHTML = `<span class="row-letter">${row}</span>`;
+                for (let num = 1; num <= 10; num++) {
+                    const seatId = row + num;
+                    const isOcc = allOccupied.includes(seatId);
+                    const isSel = selectedSeats.includes(seatId);
+                    const aisleClass = num === 5 ? 'aisle-gap' : '';
+                    const vipClass = isVipRow ? 'vip-seat' : '';
+
+                    seatsHTML += `
+                        <div class="aud-seat ${aisleClass} ${vipClass} ${isOcc ? 'occupied' : ''} ${isSel ? 'selected' : ''}"
+                             data-seat="${seatId}" data-vip="${isVipRow}">
+                            ${num}
+                        </div>
+                    `;
+                }
+                seatsHTML += `<span class="row-letter">${row}</span>`;
+                rowDiv.innerHTML = seatsHTML;
+                container.appendChild(rowDiv);
+            });
+
+            container.querySelectorAll('.aud-seat:not(.occupied)').forEach(seatEl => {
+                seatEl.onclick = () => {
+                    const id = seatEl.dataset.seat;
+                    if (selectedSeats.includes(id)) {
+                        selectedSeats = selectedSeats.filter(s => s !== id);
+                        seatEl.classList.remove('selected');
+                    } else {
+                        selectedSeats.push(id);
+                        seatEl.classList.add('selected');
+                    }
+                    updateSummary();
+                };
+            });
+
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const hall = hallsData[currentHallKey];
+            const box = document.getElementById('summarySeatsBox');
+            const totalEl = document.getElementById('summaryTotalPrice');
+
+            if (selectedSeats.length === 0) {
+                box.innerHTML = 'No seats selected yet';
+                totalEl.innerText = '0$';
+                return;
+            }
+
+            let total = 0;
+            box.innerHTML = selectedSeats.map(s => {
+                const isVip = s.startsWith('E') || s.startsWith('F');
+                total += hall.basePrice + (isVip ? 5 : 0);
+                return `<span class="seat-tag">${s}${isVip ? ' (VIP)' : ''}</span>`;
+            }).join('');
+
+            totalEl.innerText = total + '$';
+        }
+
+        document.querySelectorAll('.hall-tab-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.hall-tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentHallKey = btn.dataset.hall;
+                selectedSeats = [];
+                renderHall();
+            };
+        });
+
+        document.getElementById('movieSelect').onchange = () => {
+            selectedSeats = [];
+            renderHall();
+        };
+
+        // عند الضغط على الحجز: حفظ التذكرة والانتقال مباشرة إلى my-booking.html
+        document.getElementById('bookFromLayoutBtn').onclick = () => {
+            if (selectedSeats.length === 0) {
+                alert('Please select at least 1 seat on the layout!');
+                return;
+            }
+
+            const hall = hallsData[currentHallKey];
+            const [movieTitle, movieImg] = document.getElementById('movieSelect').value.split('|');
+            const showDate = document.getElementById('dateSelect').value;
+            const showtime = document.getElementById('timeSelect').value;
+            const totalPrice = document.getElementById('summaryTotalPrice').innerText;
+            const ticketCode = 'TCK-' + Math.floor(100000 + Math.random() * 900000);
+
+            const newBooking = {
+                id: ticketCode,
+                title: movieTitle,
+                screen: hall.name,
+                img: movieImg,
+                date: showDate,
+                time: showtime,
+                seats: [...selectedSeats],
+                totalPrice: totalPrice
+            };
+
+            const bookings = JSON.parse(localStorage.getItem('myBookings') || '[]');
+            bookings.push(newBooking);
+            localStorage.setItem('myBookings', JSON.stringify(bookings));
+
+            // الانتقال المباشر إلى صفحة My Booking
+            window.location.href = 'my-booking.html';
+        };
+
+        document.addEventListener('DOMContentLoaded', renderHall);
+    </script>
+</body>
+</html>

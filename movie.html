@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cinema ticket website</title>
+    <link rel="stylesheet" href="teckit.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>            
+        <div class="heade-img">
+            <a href="index.html" class="movie-icon">
+                <i class="bx bxs-camera-movie"></i>
+            </a>
+        </div>
+        <ul class="navigation">
+            <a href="index.html">home</a>
+            <a href="movie.html" class="active">movie</a>
+            <a href="Favorite.html">Favorite</a>
+            <a href="movie-detils.html">Movie Details</a>
+            <a href="my-booking.html">My booking</a>
+            <a href="seat-layout.html">Seat layout</a>
+        </ul>
+
+        <div class="head-btn">
+            <a href="#" class="nav-btn">
+                lets chat <span><i class="bx bx-left-arrow-alt"></i></span>
+            </a>
+            <div class="bx bx-menu-alt-right" id="menu-icon"></div>
+        </div>
+    </header>
+
+    <!-- ===== قسم الأفلام الرئيسي ===== -->
+    <section class="movie-page" id="movie">
+        <div class="movie-layout">
+
+            <!-- القائمة الجانبية للفلاتر -->
+            <aside class="filter-sidebar">
+                <div class="filter-group">
+                    <h3>Categories</h3>
+                    <label><input type="checkbox"> Adventure</label>
+                    <label><input type="checkbox"> Action</label>
+                    <label><input type="checkbox"> Animation</label>
+                    <label><input type="checkbox"> Comedy</label>
+                    <label><input type="checkbox"> Science Fiction</label>
+                    <label><input type="checkbox"> Thriller</label>
+                    <label><input type="checkbox"> History</label>
+                    <label><input type="checkbox"> Documentary</label>
+                    <label><input type="checkbox"> Fantasy</label>
+                </div>
+
+                <div class="filter-group">
+                    <h3>Language</h3>
+                    <label><input type="checkbox"> English</label>
+                    <label><input type="checkbox"> Spanish</label>
+                    <label><input type="checkbox"> Hindi</label>
+                </div>
+
+                <div class="filter-group">
+                    <h3>Time</h3>
+                    <label><input type="radio" name="time" checked> Morning</label>
+                    <label><input type="radio" name="time"> Night</label>
+                </div>
+
+                <button type="button" class="apply-btn">Apply Filters</button>
+            </aside>
+
+            <!-- المحتوى الرئيسي (البانر + البطاقات) -->
+            <div class="movie-content">
+
+                <!-- البانر العلوي العريض -->
+                <div class="featured-banner" style="background-image: url(image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg);">
+                    <span class="banner-badge">Upcoming Movie</span>
+                    
+                    <div class="banner-info">
+                        <h2>Avengers: <span>Doomsday</span></h2>
+                        <div class="banner-btns">
+                            <a href="#" class="btn-filled">Book Now</a>
+                            <a href="movie-detils.html?movie=Avengers%3A%20Doomsday" class="btn-outline">Play Trailer</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- شبكة بطاقات الأفلام (13 فيلم) -->
+                <div class="movies-grid">
+
+                    <!-- 1. Avengers: Doomsday -->
+                    <div class="m-card">
+                        <button type="button" class="fav-btn" onclick="toggleFav(this)"><i class='bx bx-heart'></i></button>
+                        <img src="image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg" alt="Avengers: Doomsday">
+                        <h3>Avengers: Doomsday</h3>
+                        <p>Screen : Platinum</p>
+                        <div class="m-card-footer">
+                            <span class="m-price">20$</span>
+                            <a href="#" class="m-buy-btn">Buy Tickets</a>
+                        </div>
+                    </div>
+
+                    <!-- 2. Odyssey -->
+                    <div class="m-card">
+                        <button type="button" class="fav-btn" onclick="toggleFav(this)"><i class='bx bx-heart'></i></button>
+                        <img src="image-file/dZI4Ek4qc2Fib2G1zFkGhKKuc6j.jpg" alt="Odyssey">
+                        <h3>Odyssey</h3>
+                        <p>Screen : Platinum</p>
+                        <div class="m-card-footer">
+                            <span class="m-price">16$</span>
+                            <a href="#" class="m-buy-btn">Buy Tickets</a>
+                        </div>
+                    </div>
+
+                    <!-- 3. Dune: Part Three -->
+                    <div class="m-card">
+                        <button type="button" class="fav-btn" onclick="toggleFav(this)"><i class='bx bx-heart'></i></button>
+                        <img src="image-file/pYSYw1r4WiwHa0IDol5MwpiKX1M.jpg" alt="Dune: Part Three">
+                        <h3>Dune: Part Three</h3>
+                        <p>Screen : Platinum</p>
+                        <div class="m-card-footer">
+                            <span class="m-price">18$</span>
+                            <a href="#" class="m-buy-btn">Buy Tickets</a>
+                        </div>
+                    </div>
+
+                    <!-- 4. Dune -->
+                    <div class="m-card">
+                        <button type="button" class="fav-btn" onclick="toggleFav(this)"><i class='bx bx-heart'></i></button>
+                        <img src="image-file/jYEW5xZkZk2WTrdbMGAPFuBqbDc.jpg" alt="Dune">
+                        <h3>Dune</h3>
+                        <p>Screen : Gold</p>
+                        <div class="m-card-footer">
+                            <span class="m-price">14$</span>
+                            <a href="#" class="m-buy-btn">Buy Tickets</a>
+                        </div>
+                    </div>
+
+                    <!-- 5. Spider-Man: Brand New Day -->
+                    <div class="m-card">
+                        <button type="button" class="fav-btn" onclick="toggleFav(this)"><i class='bx bx-heart'></i></button>
+                        <img src="image-file/sLmxlE3yP2ef4DY6LuXZR0xpEe6.jpg" alt="Spider-Man: Brand New Day">
+                        <h3>Spider-Man: Brand New Day</h3>
+                        <p>Screen : Gold</p>
+                        <div class="m-card-footer">
+                            <span class="m-price">13$</span>
+                            <a href="#" class="m-buy-btn">Buy Tickets</a>
+                        </div>
+                    </div>
+
+                    <!-- 6. Dune: Part Two -->
+                    <div class="m-card">
+                        <button type="button" class="fav-btn" onclick="toggleFav(this)"><i class='bx bx-heart'></i></button>
+                        <img src="image-file/l6b9YZEokZl1nt7q0pprrur6btG.jpg" alt="Dune: Part Two">
+                        <h3>Dune: Part Two</h3>
+                        <p>Screen : Silver</p>
+                        <div class="m-card-footer">
+                            <span class="m-price">10$</span>
+                            <a href="#" class="m-buy-btn">Buy Tickets</a>
+                        </div>
+                    </div>
+
+                    <!-- 7. Ebenezer -->
+                    <div class="m-card">
+                        <button type="button" class="fav-btn" onclick="toggleFav(this)"><i class='bx bx-heart'></i></button>
+                        <img src="image-file/oveb9ughaDh4GkjmVHvSgFnEzlM.jpg" alt="Ebenezer">
+                        <h3>Ebenezer</h3>
+                        <p>Screen : Gold</p>
+                        <div class="m-card-footer">
+                            <span class="m-price">12$</span>
+                            <a href="#" class="m-buy-btn">Buy Tickets</a>
+                        </div>
+                    </div>
+
+                    <!-- 8. Frozen II -->
+                    <div class="m-card">
+                        <button type="button" class="fav-btn" onclick="toggleFav(this)"><i class='bx bx-heart'></i></button>
+                        <img src="image-file/cf7cL3raEGYTGa3qT8LOas7QWgN.jpg" alt="Frozen II">
+                        <h3>Frozen II</h3>
+                        <p>Screen : Silver</p>
+                        <div class="m-card-footer">
+                            <span class="m-price">9$</span>
+                            <a href="#" class="m-buy-btn">Buy Tickets</a>
+                        </div>
+                    </div>
+
+                    <!-- 9. Mary and the Witch's Flower -->
+                    <div class="m-card">
+                        <button type="button" class="fav-btn" onclick="toggleFav(this)"><i class='bx bx-heart'></i></button>
+                        <img src="image-file/wdjW11Tp4w9EfDBxbjyBJvDVHDA.jpg" alt="Mary and the Witch's Flower">
+                        <h3>Mary and the Witch's Flower</h3>
+                        <p>Screen : Silver</p>
+                        <div class="m-card-footer">
+                            <span class="m-price">8$</span>
+                            <a href="#" class="m-buy-btn">Buy Tickets</a>
+                        </div>
+                    </div>
+
+                    <!-- 10. Above The Below -->
+                    <div class="m-card">
+                        <button type="button" class="fav-btn" onclick="toggleFav(this)"><i class='bx bx-heart'></i></button>
+                        <img src="image-file/ncNMAhxUTpiX42NWbudCwGnIuip.jpg" alt="Above The Below">
+                        <h3>Above The Below</h3>
+                        <p>Screen : Gold</p>
+                        <div class="m-card-footer">
+                            <span class="m-price">11$</span>
+                            <a href="#" class="m-buy-btn">Buy Tickets</a>
+                        </div>
+                    </div>
+
+                    <!-- 11. The Thomas Crown Affair -->
+                    <div class="m-card">
+                        <button type="button" class="fav-btn" onclick="toggleFav(this)"><i class='bx bx-heart'></i></button>
+                        <img src="image-file/4IwoYgyFdBCELwCr9VmEH1u0wwF.jpg" alt="The Thomas Crown Affair">
+                        <h3>The Thomas Crown Affair</h3>
+                        <p>Screen : Platinum</p>
+                        <div class="m-card-footer">
+                            <span class="m-price">15$</span>
+                            <a href="#" class="m-buy-btn">Buy Tickets</a>
+                        </div>
+                    </div>
+
+                    <!-- 12. About My Father -->
+                    <div class="m-card">
+                        <button type="button" class="fav-btn" onclick="toggleFav(this)"><i class='bx bx-heart'></i></button>
+                        <img src="image-file/6IfsmHoVWwgJwzxA9DLim2XZbSn.jpg" alt="About My Father">
+                        <h3>About My Father</h3>
+                        <p>Screen : Silver</p>
+                        <div class="m-card-footer">
+                            <span class="m-price">7$</span>
+                            <a href="#" class="m-buy-btn">Buy Tickets</a>
+                        </div>
+                    </div>
+
+                    <!-- 13. The Hunger Games -->
+                    <div class="m-card">
+                        <button type="button" class="fav-btn" onclick="toggleFav(this)"><i class='bx bx-heart'></i></button>
+                        <img src="image-file/3JCU7NkZeljHmEVgGGhfWouuewP.jpg" alt="The Hunger Games">
+                        <h3>The Hunger Games</h3>
+                        <p>Screen : Platinum</p>
+                        <div class="m-card-footer">
+                            <span class="m-price">17$</span>
+                            <a href="#" class="m-buy-btn">Buy Tickets</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const favs = JSON.parse(localStorage.getItem('favMovies') || '[]');
+            document.querySelectorAll('.m-card').forEach(card => {
+                const title = card.querySelector('h3').innerText.trim();
+                if (favs.some(movie => movie.title === title)) {
+                    const btn = card.querySelector('.fav-btn');
+                    btn.classList.add('active');
+                    btn.innerHTML = "<i class='bx bxs-heart'></i>";
+                }
+            });
+
+            // فتح تفاصيل الفيلم عند الضغط على صورته أو اسمه
+            document.querySelectorAll('.m-card img, .m-card h3').forEach(el => {
+                el.style.cursor = 'pointer';
+                el.onclick = () => {
+                    const title = el.closest('.m-card').querySelector('h3').innerText.trim();
+                    window.location.href = 'movie-detils.html?movie=' + encodeURIComponent(title);
+                };
+            });
+        });
+
+        function toggleFav(btn) {
+            const card = btn.closest('.m-card');
+            const title = card.querySelector('h3').innerText.trim();
+            const screen = card.querySelector('p').innerText;
+            const price = card.querySelector('.m-price').innerText;
+            const img = card.querySelector('img').getAttribute('src');
+
+            let favs = JSON.parse(localStorage.getItem('favMovies') || '[]');
+            const index = favs.findIndex(movie => movie.title === title);
+
+            if (index > -1) {
+                favs.splice(index, 1);
+                btn.classList.remove('active');
+                btn.innerHTML = "<i class='bx bx-heart'></i>";
+            } else {
+                favs.push({ title, screen, price, img });
+                btn.classList.add('active');
+                btn.innerHTML = "<i class='bx bxs-heart'></i>";
+            }
+
+            localStorage.setItem('favMovies', JSON.stringify(favs));
+        }
+    </script>
+
+    <script>
+        (function () {
+            const modalHTML = `
+                <div class="booking-modal-overlay" id="bookingModal">
+                    <div class="booking-modal" id="bookingModalContent"></div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+            const overlay = document.getElementById('bookingModal');
+            const content = document.getElementById('bookingModalContent');
+
+            let currentMovie = null;
+            let selectedSeats = [];
+            let selectedDate = 'Today';
+            let selectedTime = '07:30 PM';
+
+            function generateBarcodeSVG(code) {
+                let bars = '';
+                let x = 8;
+                for (let i = 0; i < code.length * 3; i++) {
+                    const charVal = code.charCodeAt(i % code.length) + i * 7;
+                    const width = (charVal % 3) + 1.5;
+                    bars += `<rect x="${x}" y="5" width="${width}" height="44" fill="#000"/>`;
+                    x += width + ((charVal % 2) + 1.5);
+                }
+                return `
+                    <svg width="190" height="68" viewBox="0 0 ${x + 8} 68" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="100%" height="100%" fill="#ffffff"/>
+                        ${bars}
+                        <text x="50%" y="63" font-family="monospace" font-size="11" font-weight="bold" fill="#000" text-anchor="middle">${code}</text>
+                    </svg>
+                `;
+            }
+
+            document.addEventListener('click', function (e) {
+                const buyBtn = e.target.closest('.m-buy-btn, .btn-filled');
+                if (!buyBtn || buyBtn.getAttribute('href') === 'movie.html' || buyBtn.getAttribute('href') === 'my-booking.html') return;
+
+                e.preventDefault();
+                const card = buyBtn.closest('.m-card');
+                const banner = buyBtn.closest('.featured-banner');
+
+                if (card) {
+                    currentMovie = {
+                        title: card.querySelector('h3').innerText.trim(),
+                        screen: card.querySelector('p').innerText,
+                        priceNum: parseFloat(card.querySelector('.m-price').innerText) || 15,
+                        img: card.querySelector('img').getAttribute('src')
+                    };
+                } else if (banner) {
+                    const bg = banner.style.backgroundImage.replace(/url\(['"]?(.*?)['"]?\)/i, '$1');
+                    currentMovie = {
+                        title: banner.querySelector('h2').innerText.replace('\n', ' ').trim(),
+                        screen: 'Screen : Platinum',
+                        priceNum: 20,
+                        img: bg || 'image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg'
+                    };
+                }
+
+                if (currentMovie) {
+                    selectedSeats = [];
+                    openSeatSelector();
+                }
+            });
+
+            function openSeatSelector() {
+                const existingBookings = JSON.parse(localStorage.getItem('myBookings') || '[]');
+                const alreadyBookedSeats = existingBookings
+                    .filter(b => b.title === currentMovie.title)
+                    .flatMap(b => b.seats);
+
+                const defaultOccupied = ['B4', 'B5', 'C3', 'D6', ...alreadyBookedSeats];
+                const rows = ['A', 'B', 'C', 'D', 'E'];
+                let seatsHTML = '';
+
+                rows.forEach(row => {
+                    for (let num = 1; num <= 8; num++) {
+                        const seatId = row + num;
+                        const isOcc = defaultOccupied.includes(seatId);
+                        seatsHTML += `<div class="seat ${isOcc ? 'occupied' : ''}" data-seat="${seatId}">${seatId}</div>`;
+                    }
+                });
+
+                content.innerHTML = `
+                    <button class="close-modal-btn" id="closeModalBtn"><i class='bx bx-x'></i></button>
+                    <div class="modal-movie-header">
+                        <img src="${currentMovie.img}" alt="${currentMovie.title}">
+                        <div>
+                            <h3>${currentMovie.title}</h3>
+                            <p>${currentMovie.screen}</p>
+                            <span>${currentMovie.priceNum}$ / Seat</span>
+                        </div>
+                    </div>
+
+                    <div class="selector-row">
+                        <label>Select Date:</label>
+                        <div class="pill-group" id="dateGroup">
+                            <button type="button" class="pill-btn active">Today</button>
+                            <button type="button" class="pill-btn">Tomorrow</button>
+                            <button type="button" class="pill-btn">Friday</button>
+                        </div>
+                    </div>
+
+                    <div class="selector-row">
+                        <label>Select Showtime:</label>
+                        <div class="pill-group" id="timeGroup">
+                            <button type="button" class="pill-btn">04:30 PM</button>
+                            <button type="button" class="pill-btn active">07:30 PM</button>
+                            <button type="button" class="pill-btn">10:30 PM</button>
+                        </div>
+                    </div>
+
+                    <div class="screen-wrapper">
+                        <div class="cinema-screen"></div>
+                        <small>Cinema Screen</small>
+                    </div>
+
+                    <div class="seats-grid" id="seatsGrid">${seatsHTML}</div>
+
+                    <div class="seat-legend">
+                        <span><i class="legend-box avail"></i> Available</span>
+                        <span><i class="legend-box sel"></i> Selected</span>
+                        <span><i class="legend-box occ"></i> Occupied</span>
+                    </div>
+
+                    <div class="modal-footer">
+                        <div class="total-info">
+                            <p id="selectedCountText">0 Seat(s) selected</p>
+                            <h4 id="totalPriceText">0$</h4>
+                        </div>
+                        <button type="button" class="confirm-book-btn" id="confirmBookBtn">Confirm & Get Barcode</button>
+                    </div>
+                `;
+
+                overlay.classList.add('open');
+
+                content.querySelectorAll('#dateGroup .pill-btn').forEach(btn => {
+                    btn.onclick = () => {
+                        content.querySelectorAll('#dateGroup .pill-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        selectedDate = btn.innerText;
+                    };
+                });
+
+                content.querySelectorAll('#timeGroup .pill-btn').forEach(btn => {
+                    btn.onclick = () => {
+                        content.querySelectorAll('#timeGroup .pill-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        selectedTime = btn.innerText;
+                    };
+                });
+
+                content.querySelectorAll('.seat:not(.occupied)').forEach(seatEl => {
+                    seatEl.onclick = () => {
+                        const id = seatEl.dataset.seat;
+                        if (selectedSeats.includes(id)) {
+                            selectedSeats = selectedSeats.filter(s => s !== id);
+                            seatEl.classList.remove('selected');
+                        } else {
+                            selectedSeats.push(id);
+                            seatEl.classList.add('selected');
+                        }
+                        document.getElementById('selectedCountText').innerText = `${selectedSeats.length} Seat(s): ${selectedSeats.join(', ')}`;
+                        document.getElementById('totalPriceText').innerText = `${selectedSeats.length * currentMovie.priceNum}$`;
+                    };
+                });
+
+                document.getElementById('closeModalBtn').onclick = () => overlay.classList.remove('open');
+
+                document.getElementById('confirmBookBtn').onclick = () => {
+                    if (selectedSeats.length === 0) {
+                        alert('Please select at least 1 seat first!');
+                        return;
+                    }
+
+                    const ticketCode = 'TCK-' + Math.floor(100000 + Math.random() * 900000);
+                    const newBooking = {
+                        id: ticketCode,
+                        title: currentMovie.title,
+                        screen: currentMovie.screen,
+                        img: currentMovie.img,
+                        date: selectedDate,
+                        time: selectedTime,
+                        seats: selectedSeats,
+                        totalPrice: (selectedSeats.length * currentMovie.priceNum) + '$'
+                    };
+
+                    const bookings = JSON.parse(localStorage.getItem('myBookings') || '[]');
+                    bookings.push(newBooking);
+                    localStorage.setItem('myBookings', JSON.stringify(bookings));
+
+                    content.innerHTML = `
+                        <button class="close-modal-btn" onclick="document.getElementById('bookingModal').classList.remove('open')"><i class='bx bx-x'></i></button>
+                        <div class="success-ticket-box">
+                            <i class='bx bxs-check-circle check-icon'></i>
+                            <h3>Booking Confirmed!</h3>
+                            <p>Seats <strong>${selectedSeats.join(', ')}</strong> reserved for <strong>${currentMovie.title}</strong></p>
+                            <div class="barcode-preview">
+                                ${generateBarcodeSVG(ticketCode)}
+                            </div>
+                            <div class="success-actions">
+                                <a href="my-booking.html" class="confirm-book-btn">Go to My Booking</a>
+                            </div>
+                        </div>
+                    `;
+                };
+            }
+        })();
+    </script>
+</body>
+</html>

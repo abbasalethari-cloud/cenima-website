@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Details - Cinema Ticket</title>
+    <link rel="stylesheet" href="teckit.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>            
+        <div class="heade-img">
+            <a href="index.html" class="movie-icon">
+                <i class="bx bxs-camera-movie"></i>
+            </a>
+        </div>
+        <ul class="navigation">
+            <a href="index.html">home</a>
+            <a href="movie.html">movie</a>
+            <a href="Favorite.html">Favorite</a>
+            <a href="movie-detils.html" class="active">Movie Details</a>
+            <a href="my-booking.html">My booking</a>
+            <a href="seat-layout.html">Seat layout</a>
+        </ul>
+
+        <div class="head-btn">
+            <a href="#" class="nav-btn">
+                lets chat <span><i class="bx bx-left-arrow-alt"></i></span>
+            </a>
+            <div class="bx bx-menu-alt-right" id="menu-icon"></div>
+        </div>
+    </header>
+
+    <section class="details-page">
+        <div class="movie-switcher-bar">
+            <span><i class='bx bx-movie-play'></i> Select a Movie to View Full Details:</span>
+            <select class="details-movie-select" id="detailsMovieSelect"></select>
+        </div>
+
+        <div class="details-hero-card" id="detailsHeroCard">
+            <div class="details-hero-inner" id="detailsHeroInner"></div>
+        </div>
+    </section>
+
+    <div class="booking-modal-overlay" id="detailsModalOverlay">
+        <div class="booking-modal" id="detailsModalContent"></div>
+    </div>
+
+    <script>
+        const moviesDatabase = [
+            {
+                title: "Avengers: Doomsday",
+                screen: "Screen : Platinum",
+                priceNum: 20,
+                price: "20$",
+                img: "image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg",
+                rating: "9.2",
+                duration: "2h 45m",
+                year: "2026",
+                age: "PG-13",
+                language: "English",
+                genres: ["Action", "Science Fiction", "Adventure", "Fantasy"],
+                director: "Anthony & Joe Russo",
+                cast: "Robert Downey Jr, Chris Evans, Chris Hemsworth, Anthony Mackie",
+                story: "Three universes. One existential threat. When Doctor Doom rises across the multiverse, heroes from every reality must unite—or fall together in the ultimate battle for survival."
+            },
+            {
+                title: "Odyssey",
+                screen: "Screen : Platinum",
+                priceNum: 16,
+                price: "16$",
+                img: "image-file/dZI4Ek4qc2Fib2G1zFkGhKKuc6j.jpg",
+                rating: "9.1",
+                duration: "2h 50m",
+                year: "2026",
+                age: "PG-13",
+                language: "English",
+                genres: ["Action", "Adventure", "History", "Fantasy"],
+                director: "Christopher Nolan",
+                cast: "Matt Damon, Tom Holland, Anne Hathaway, Zendaya, Robert Pattinson",
+                story: "Following the fall of Troy, King Odysseus embarks on a perilous ten-year voyage across mythical seas, facing gods, monsters, and temptations to return home to Ithaca."
+            },
+            {
+                title: "Dune: Part Three",
+                screen: "Screen : Platinum",
+                priceNum: 18,
+                price: "18$",
+                img: "image-file/pYSYw1r4WiwHa0IDol5MwpiKX1M.jpg",
+                rating: "9.0",
+                duration: "2h 48m",
+                year: "2026",
+                age: "PG-13",
+                language: "English",
+                genres: ["Science Fiction", "Adventure", "Drama"],
+                director: "Denis Villeneuve",
+                cast: "Timothée Chalamet, Zendaya, Florence Pugh, Robert Pattinson",
+                story: "Twelve years into his reign as Emperor, Paul Atreides faces a mounting conspiracy across the Imperium while confronting the devastating consequences of his own prescient visions."
+            },
+            {
+                title: "Dune",
+                screen: "Screen : Gold",
+                priceNum: 14,
+                price: "14$",
+                img: "image-file/jYEW5xZkZk2WTrdbMGAPFuBqbDc.jpg",
+                rating: "8.6",
+                duration: "2h 35m",
+                year: "2021",
+                age: "PG-13",
+                language: "English",
+                genres: ["Science Fiction", "Adventure"],
+                director: "Denis Villeneuve",
+                cast: "Timothée Chalamet, Rebecca Ferguson, Oscar Isaac, Jason Momoa",
+                story: "A noble family becomes embroiled in a war for control over the galaxy's most valuable asset while its heir becomes troubled by visions of a dark future."
+            },
+            {
+                title: "Spider-Man: Brand New Day",
+                screen: "Screen : Gold",
+                priceNum: 13,
+                price: "13$",
+                img: "image-file/sLmxlE3yP2ef4DY6LuXZR0xpEe6.jpg",
+                rating: "8.8",
+                duration: "2h 25m",
+                year: "2026",
+                age: "PG-13",
+                language: "English",
+                genres: ["Action", "Adventure", "Science Fiction"],
+                director: "Destin Daniel Cretton",
+                cast: "Tom Holland, Zendaya, Sadie Sink, Jacob Batalon",
+                story: "Starting fresh in New York City with no one remembering his secret identity, Peter Parker faces street-level crime and a dangerous new threat testing his resolve."
+            },
+            {
+                title: "Dune: Part Two",
+                screen: "Screen : Silver",
+                priceNum: 10,
+                price: "10$",
+                img: "image-file/l6b9YZEokZl1nt7q0pprrur6btG.jpg",
+                rating: "9.0",
+                duration: "2h 46m",
+                year: "2024",
+                age: "PG-13",
+                language: "English",
+                genres: ["Science Fiction", "Adventure", "Drama"],
+                director: "Denis Villeneuve",
+                cast: "Timothée Chalamet, Zendaya, Rebecca Ferguson, Austin Butler",
+                story: "Paul Atreides unites with Chani and the Fremen while on a warpath of revenge against the conspirators who destroyed his family."
+            },
+            {
+                title: "Ebenezer",
+                screen: "Screen : Gold",
+                priceNum: 12,
+                price: "12$",
+                img: "image-file/oveb9ughaDh4GkjmVHvSgFnEzlM.jpg",
+                rating: "8.1",
+                duration: "2h 05m",
+                year: "2026",
+                age: "PG-13",
+                language: "English",
+                genres: ["Fantasy", "Drama", "Thriller"],
+                director: "Ti West",
+                cast: "Johnny Depp, Andrea Riseborough, Ian McKellen",
+                story: "A dark, atmospheric reimagining of the classic Victorian tale as a bitter miser is confronted by haunting spirits across one fateful winter night."
+            },
+            {
+                title: "Frozen II",
+                screen: "Screen : Silver",
+                priceNum: 9,
+                price: "9$",
+                img: "image-file/cf7cL3raEGYTGa3qT8LOas7QWgN.jpg",
+                rating: "7.7",
+                duration: "1h 43m",
+                year: "2019",
+                age: "PG",
+                language: "English",
+                genres: ["Animation", "Adventure", "Fantasy"],
+                director: "Chris Buck & Jennifer Lee",
+                cast: "Kristen Bell, Idina Menzel, Josh Gad, Jonathan Groff",
+                story: "Anna, Elsa, Kristoff, Olaf and Sven leave Arendelle to travel to an ancient, autumn-bound forest of an enchanted land to find the origin of Elsa's powers."
+            },
+            {
+                title: "Mary and the Witch's Flower",
+                screen: "Screen : Silver",
+                priceNum: 8,
+                price: "8$",
+                img: "image-file/wdjW11Tp4w9EfDBxbjyBJvDVHDA.jpg",
+                rating: "7.6",
+                duration: "1h 43m",
+                year: "2017",
+                age: "PG",
+                language: "English",
+                genres: ["Animation", "Fantasy", "Adventure"],
+                director: "Hiromasa Yonebayashi",
+                cast: "Ruby Barnhill, Louis Ashbourne Serkis, Kate Winslet, Jim Broadbent",
+                story: "A young girl discovers a mysterious flower that grants her magical powers for one night and whisks her away to Endor College, a school of magic in the clouds."
+            },
+            {
+                title: "Above The Below",
+                screen: "Screen : Gold",
+                priceNum: 11,
+                price: "11$",
+                img: "image-file/ncNMAhxUTpiX42NWbudCwGnIuip.jpg",
+                rating: "7.9",
+                duration: "1h 52m",
+                year: "2025",
+                age: "16+",
+                language: "English",
+                genres: ["Science Fiction", "Thriller", "Adventure"],
+                director: "Idris Elba & Martin Owen",
+                cast: "Idris Elba, Caitlin FitzGerald, Hero Fiennes Tiffin",
+                story: "Three astronauts return from an orbital mission only to crash-land off course in the deep ocean, fighting for survival as their capsule begins to sink."
+            },
+            {
+                title: "The Thomas Crown Affair",
+                screen: "Screen : Platinum",
+                priceNum: 15,
+                price: "15$",
+                img: "image-file/4IwoYgyFdBCELwCr9VmEH1u0wwF.jpg",
+                rating: "8.4",
+                duration: "2h 12m",
+                year: "2026",
+                age: "PG-13",
+                language: "English",
+                genres: ["Thriller", "Action", "Crime"],
+                director: "Michael B. Jordan",
+                cast: "Michael B. Jordan, Taylor Russell, Kenneth Branagh",
+                story: "A billionaire art collector pulls off an audacious museum heist, sparking a high-stakes game of cat-and-mouse with the sharp investigator determined to catch him."
+            },
+            {
+                title: "About My Father",
+                screen: "Screen : Silver",
+                priceNum: 7,
+                price: "7$",
+                img: "image-file/6IfsmHoVWwgJwzxA9DLim2XZbSn.jpg",
+                rating: "7.1",
+                duration: "1h 30m",
+                year: "2023",
+                age: "PG-13",
+                language: "English",
+                genres: ["Comedy"],
+                director: "Laura Terruso",
+                cast: "Sebastian Maniscalco, Robert De Niro, Leslie Bibb, Kim Cattrall",
+                story: "When Sebastian tells his old-school Italian immigrant father Salvo that he is going to propose to his all-American girlfriend, Salvo insists on crashing a weekend with her wealthy parents."
+            },
+            {
+                title: "The Hunger Games",
+                screen: "Screen : Platinum",
+                priceNum: 17,
+                price: "17$",
+                img: "image-file/3JCU7NkZeljHmEVgGGhfWouuewP.jpg",
+                rating: "8.2",
+                duration: "2h 37m",
+                year: "2023",
+                age: "PG-13",
+                language: "English",
+                genres: ["Action", "Adventure", "Science Fiction"],
+                director: "Francis Lawrence",
+                cast: "Tom Blyth, Rachel Zegler, Peter Dinklage, Viola Davis",
+                story: "Coriolanus Snow mentors and develops feelings for the female District 12 tribute during the 10th Hunger Games in the Capitol."
+            }
+        ];
+
+        let activeMovie = moviesDatabase[0];
+
+        function initDetailsPage() {
+            const select = document.getElementById('detailsMovieSelect');
+            moviesDatabase.forEach((m, index) => {
+                const opt = document.createElement('option');
+                opt.value = index;
+                opt.textContent = `${m.title} (${m.price})`;
+                select.appendChild(opt);
+            });
+
+            const params = new URLSearchParams(window.location.search);
+            const requestedTitle = params.get('movie');
+            if (requestedTitle) {
+                const foundIdx = moviesDatabase.findIndex(m => m.title.toLowerCase() === requestedTitle.toLowerCase());
+                if (foundIdx > -1) {
+                    select.value = foundIdx;
+                    activeMovie = moviesDatabase[foundIdx];
+                }
+            }
+
+            select.onchange = () => {
+                activeMovie = moviesDatabase[select.value];
+                renderMovieDetails();
+            };
+
+            renderMovieDetails();
+        }
+
+        function renderMovieDetails() {
+            const favs = JSON.parse(localStorage.getItem('favMovies') || '[]');
+            const isFav = favs.some(f => f.title === activeMovie.title);
+
+            const heroCard = document.getElementById('detailsHeroCard');
+            const heroInner = document.getElementById('detailsHeroInner');
+
+            heroCard.style.backgroundImage = `url('${activeMovie.img}')`;
+
+            const genresHTML = activeMovie.genres.map(g => `<span class="genre-chip">${g}</span>`).join('');
+
+            heroInner.innerHTML = `
+                <img src="${activeMovie.img}" alt="${activeMovie.title}" class="details-poster">
+                <div class="details-info-col">
+                    <div class="details-badges">
+                        <span class="badge-gold">${activeMovie.age}</span>
+                        <span class="badge-outline">${activeMovie.screen}</span>
+                        <span class="badge-outline">${activeMovie.duration}</span>
+                        <span class="badge-outline">${activeMovie.year}</span>
+                        <span class="badge-rating"><i class='bx bxs-star'></i> ${activeMovie.rating} / 10</span>
+                    </div>
+
+                    <h1>${activeMovie.title}</h1>
+
+                    <div class="details-genres">${genresHTML}</div>
+
+                    <p class="details-story">${activeMovie.story}</p>
+
+                    <div class="details-meta-grid">
+                        <div class="meta-item">
+                            <span>Director</span>
+                            <strong>${activeMovie.director}</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>Language</span>
+                            <strong>${activeMovie.language}</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>Ticket Price</span>
+                            <strong style="color: var(--secoundry-color);">${activeMovie.price} / Seat</strong>
+                        </div>
+                        <div class="meta-item" style="grid-column: 1 / -1;">
+                            <span>Cast</span>
+                            <strong>${activeMovie.cast}</strong>
+                        </div>
+                    </div>
+
+                    <div class="details-actions">
+                        <button type="button" class="details-book-btn" onclick="openDetailsBooking()">
+                            <i class='bx bxs-coupon'></i> Book Tickets (${activeMovie.price})
+                        </button>
+                        <button type="button" class="details-trailer-btn" onclick="openTrailerPreview()">
+                            <i class='bx bx-play-circle'></i> Watch Trailer
+                        </button>
+                        <button type="button" class="details-fav-btn ${isFav ? 'active' : ''}" id="detailsFavBtn" onclick="toggleDetailsFav()">
+                            <i class='bx ${isFav ? 'bxs-heart' : 'bx-heart'}'></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleDetailsFav() {
+            let favs = JSON.parse(localStorage.getItem('favMovies') || '[]');
+            const index = favs.findIndex(m => m.title === activeMovie.title);
+            const btn = document.getElementById('detailsFavBtn');
+
+            if (index > -1) {
+                favs.splice(index, 1);
+                btn.classList.remove('active');
+                btn.innerHTML = "<i class='bx bx-heart'></i>";
+            } else {
+                favs.push({
+                    title: activeMovie.title,
+                    screen: activeMovie.screen,
+                    price: activeMovie.price,
+                    img: activeMovie.img
+                });
+                btn.classList.add('active');
+                btn.innerHTML = "<i class='bx bxs-heart'></i>";
+            }
+
+            localStorage.setItem('favMovies', JSON.stringify(favs));
+        }
+
+        function openTrailerPreview() {
+            const overlay = document.getElementById('detailsModalOverlay');
+            const content = document.getElementById('detailsModalContent');
+
+            content.innerHTML = `
+                <button class="close-modal-btn" onclick="document.getElementById('detailsModalOverlay').classList.remove('open')"><i class='bx bx-x'></i></button>
+                <div class="trailer-box">
+                    <h3 style="color:#fff; margin-bottom:4px;">${activeMovie.title} - Official Trailer</h3>
+                    <p style="color:var(--para-color); font-size:0.85rem;">HD 1080p • Dolby Surround Preview</p>
+                    <div class="trailer-screen-sim" style="background-image: url('${activeMovie.img}');">
+                        <i class='bx bx-play-circle'></i>
+                        <span style="color:#fff; font-weight:600;">Now Playing Official Teaser...</span>
+                    </div>
+                    <button type="button" class="confirm-book-btn" onclick="openDetailsBooking()">Book Seats for This Movie</button>
+                </div>
+            `;
+            overlay.classList.add('open');
+        }
+
+        function openDetailsBooking() {
+            const overlay = document.getElementById('detailsModalOverlay');
+            const content = document.getElementById('detailsModalContent');
+
+            let selectedSeats = [];
+            let selectedDate = 'Today';
+            let selectedTime = '07:30 PM';
+
+            const existingBookings = JSON.parse(localStorage.getItem('myBookings') || '[]');
+            const alreadyBookedSeats = existingBookings
+                .filter(b => b.title === activeMovie.title)
+                .flatMap(b => b.seats);
+
+            const defaultOccupied = ['B4', 'B5', 'C3', 'D6', ...alreadyBookedSeats];
+            const rows = ['A', 'B', 'C', 'D', 'E'];
+            let seatsHTML = '';
+
+            rows.forEach(row => {
+                for (let num = 1; num <= 8; num++) {
+                    const seatId = row + num;
+                    const isOcc = defaultOccupied.includes(seatId);
+                    seatsHTML += `<div class="seat ${isOcc ? 'occupied' : ''}" data-seat="${seatId}">${seatId}</div>`;
+                }
+            });
+
+            content.innerHTML = `
+                <button class="close-modal-btn" id="closeDetailsModalBtn"><i class='bx bx-x'></i></button>
+                <div class="modal-movie-header">
+                    <img src="${activeMovie.img}" alt="${activeMovie.title}">
+                    <div>
+                        <h3>${activeMovie.title}</h3>
+                        <p>${activeMovie.screen}</p>
+                        <span>${activeMovie.priceNum}$ / Seat</span>
+                    </div>
+                </div>
+
+                <div class="selector-row">
+                    <label>Select Date:</label>
+                    <div class="pill-group" id="dDateGroup">
+                        <button type="button" class="pill-btn active">Today</button>
+                        <button type="button" class="pill-btn">Tomorrow</button>
+                        <button type="button" class="pill-btn">Friday</button>
+                    </div>
+                </div>
+
+                <div class="selector-row">
+                    <label>Select Showtime:</label>
+                    <div class="pill-group" id="dTimeGroup">
+                        <button type="button" class="pill-btn">04:30 PM</button>
+                        <button type="button" class="pill-btn active">07:30 PM</button>
+                        <button type="button" class="pill-btn">10:30 PM</button>
+                    </div>
+                </div>
+
+                <div class="screen-wrapper">
+                    <div class="cinema-screen"></div>
+                    <small>Cinema Screen</small>
+                </div>
+
+                <div class="seats-grid">${seatsHTML}</div>
+
+                <div class="seat-legend">
+                    <span><i class="legend-box avail"></i> Available</span>
+                    <span><i class="legend-box sel"></i> Selected</span>
+                    <span><i class="legend-box occ"></i> Occupied</span>
+                </div>
+
+                <div class="modal-footer">
+                    <div class="total-info">
+                        <p id="dSelectedCount">0 Seat(s) selected</p>
+                        <h4 id="dTotalPrice">0$</h4>
+                    </div>
+                    <button type="button" class="confirm-book-btn" id="dConfirmBookBtn">Confirm & Go to My Booking</button>
+                </div>
+            `;
+
+            overlay.classList.add('open');
+
+            content.querySelectorAll('#dDateGroup .pill-btn').forEach(btn => {
+                btn.onclick = () => {
+                    content.querySelectorAll('#dDateGroup .pill-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedDate = btn.innerText;
+                };
+            });
+
+            content.querySelectorAll('#dTimeGroup .pill-btn').forEach(btn => {
+                btn.onclick = () => {
+                    content.querySelectorAll('#dTimeGroup .pill-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedTime = btn.innerText;
+                };
+            });
+
+            content.querySelectorAll('.seat:not(.occupied)').forEach(seatEl => {
+                seatEl.onclick = () => {
+                    const id = seatEl.dataset.seat;
+                    if (selectedSeats.includes(id)) {
+                        selectedSeats = selectedSeats.filter(s => s !== id);
+                        seatEl.classList.remove('selected');
+                    } else {
+                        selectedSeats.push(id);
+                        seatEl.classList.add('selected');
+                    }
+                    document.getElementById('dSelectedCount').innerText = `${selectedSeats.length} Seat(s): ${selectedSeats.join(', ')}`;
+                    document.getElementById('dTotalPrice').innerText = `${selectedSeats.length * activeMovie.priceNum}$`;
+                };
+            });
+
+            document.getElementById('closeDetailsModalBtn').onclick = () => overlay.classList.remove('open');
+
+            // حفظ التذكرة والانتقال مباشرة إلى صفحة My Booking
+            document.getElementById('dConfirmBookBtn').onclick = () => {
+                if (selectedSeats.length === 0) {
+                    alert('Please select at least 1 seat first!');
+                    return;
+                }
+
+                const ticketCode = 'TCK-' + Math.floor(100000 + Math.random() * 900000);
+                const newBooking = {
+                    id: ticketCode,
+                    title: activeMovie.title,
+                    screen: activeMovie.screen,
+                    img: activeMovie.img,
+                    date: selectedDate,
+                    time: selectedTime,
+                    seats: selectedSeats,
+                    totalPrice: (selectedSeats.length * activeMovie.priceNum) + '$'
+                };
+
+                const bookings = JSON.parse(localStorage.getItem('myBookings') || '[]');
+                bookings.push(newBooking);
+                localStorage.setItem('myBookings', JSON.stringify(bookings));
+
+                window.location.href = 'my-booking.html';
+            };
+        }
+
+        document.addEventListener('DOMContentLoaded', initDetailsPage);
+    </script>
+</body>
+</html>

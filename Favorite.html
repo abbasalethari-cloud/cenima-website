@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Favorite Movies - Cinema Ticket</title>
+    <link rel="stylesheet" href="teckit.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>            
+        <div class="heade-img">
+            <a href="index.html" class="movie-icon">
+                <i class="bx bxs-camera-movie"></i>
+            </a>
+        </div>
+        <ul class="navigation">
+            <a href="index.html">home</a>
+            <a href="movie.html">movie</a>
+            <a href="Favorite.html" class="active">Favorite</a>
+            <a href="movie-detils.html">Movie Details</a>
+            <a href="my-booking.html">My booking</a>
+            <a href="seat-layout.html">Seat layout</a>
+        </ul>
+
+        <div class="head-btn">
+            <a href="#" class="nav-btn">
+                lets chat <span><i class="bx bx-left-arrow-alt"></i></span>
+            </a>
+            <div class="bx bx-menu-alt-right" id="menu-icon"></div>
+        </div>
+    </header>
+
+    <section class="favorite-page" id="favorite">
+        <h2 class="fav-title">My Favorite Movies</h2>
+        <p class="empty-msg" id="empty-msg">No favorite movies added yet.</p>
+        <div class="movies-grid" id="favorite-grid"></div>
+    </section>
+
+    <script>
+        function loadFavorites() {
+            const favs = JSON.parse(localStorage.getItem('favMovies') || '[]');
+            const favGrid = document.getElementById('favorite-grid');
+            const emptyMsg = document.getElementById('empty-msg');
+
+            favGrid.innerHTML = '';
+
+            if (favs.length === 0) {
+                emptyMsg.style.display = 'block';
+                return;
+            }
+
+            emptyMsg.style.display = 'none';
+
+            favs.forEach(movie => {
+                const card = document.createElement('div');
+                card.className = 'm-card';
+                card.innerHTML = `
+                    <button type="button" class="fav-btn active" onclick="removeFav(this)"><i class='bx bxs-heart'></i></button>
+                    <img src="${movie.img}" alt="${movie.title}" style="cursor:pointer;" onclick="openMovieDetails('${movie.title.replace(/'/g, "\\'")}')">
+                    <h3 style="cursor:pointer;" onclick="openMovieDetails('${movie.title.replace(/'/g, "\\'")}')">${movie.title}</h3>
+                    <p>${movie.screen}</p>
+                    <div class="m-card-footer">
+                        <span class="m-price">${movie.price}</span>
+                        <a href="movie-detils.html?movie=${encodeURIComponent(movie.title)}" class="m-buy-btn">Buy Tickets</a>
+                    </div>
+                `;
+                favGrid.appendChild(card);
+            });
+        }
+
+        function openMovieDetails(title) {
+            window.location.href = 'movie-detils.html?movie=' + encodeURIComponent(title);
+        }
+
+        function removeFav(btn) {
+            const card = btn.closest('.m-card');
+            const title = card.querySelector('h3').innerText.trim();
+            let favs = JSON.parse(localStorage.getItem('favMovies') || '[]');
+
+            favs = favs.filter(movie => movie.title !== title);
+            localStorage.setItem('favMovies', JSON.stringify(favs));
+            loadFavorites();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadFavorites);
+    </script>
+</body>
+</html>

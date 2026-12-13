@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Booking - Cinema Ticket</title>
+    <link rel="stylesheet" href="teckit.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>            
+        <div class="heade-img">
+            <a href="index.html" class="movie-icon">
+                <i class="bx bxs-camera-movie"></i>
+            </a>
+        </div>
+        <ul class="navigation">
+            <a href="index.html">home</a>
+            <a href="movie.html">movie</a>
+            <a href="favorite.html">Favorite</a>
+            <a href="movie-detils.html">Movie Details</a>
+            <a href="my-booking.html" class="active">My booking</a>
+            <a href="seat-layout.html">Seat layout</a>
+        </ul>
+
+        <div class="head-btn">
+            <a href="#" class="nav-btn">
+                lets chat <span><i class="bx bx-left-arrow-alt"></i></span>
+            </a>
+            <div class="bx bx-menu-alt-right" id="menu-icon"></div>
+        </div>
+    </header>
+
+    <section class="booking-page">
+        <div class="booking-header">
+            <h2>My Booked Tickets</h2>
+            <a href="movie.html" class="m-buy-btn">+ Book Another Movie</a>
+        </div>
+
+        <p class="empty-msg" id="no-bookings-msg">You haven't booked any tickets yet. Go to Movies and pick your seat!</p>
+        <div class="tickets-list" id="tickets-list"></div>
+    </section>
+
+    <script>
+        function generateBarcodeSVG(code) {
+            let bars = '';
+            let x = 8;
+            for (let i = 0; i < code.length * 3; i++) {
+                const charVal = code.charCodeAt(i % code.length) + i * 7;
+                const width = (charVal % 3) + 1.5;
+                bars += `<rect x="${x}" y="5" width="${width}" height="44" fill="#000"/>`;
+                x += width + ((charVal % 2) + 1.5);
+            }
+            return `
+                <svg width="190" height="68" viewBox="0 0 ${x + 8} 68" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100%" height="100%" fill="#ffffff"/>
+                    ${bars}
+                    <text x="50%" y="63" font-family="monospace" font-size="11" font-weight="bold" fill="#000" text-anchor="middle">${code}</text>
+                </svg>
+            `;
+        }
+
+        function renderBookings() {
+            const bookings = JSON.parse(localStorage.getItem('myBookings') || '[]');
+            const list = document.getElementById('tickets-list');
+            const emptyMsg = document.getElementById('no-bookings-msg');
+
+            list.innerHTML = '';
+
+            if (bookings.length === 0) {
+                emptyMsg.style.display = 'block';
+                return;
+            }
+
+            emptyMsg.style.display = 'none';
+
+            bookings.slice().reverse().forEach(ticket => {
+                const seatsHTML = ticket.seats.map(s => `<span class="seat-tag">${s}</span>`).join('');
+                const card = document.createElement('div');
+                card.className = 'ticket-card';
+                card.innerHTML = `
+                    <div class="ticket-left">
+                        <img src="${ticket.img}" alt="${ticket.title}">
+                        <div class="ticket-details">
+                            <span class="ticket-badge">${ticket.screen}</span>
+                            <h3>${ticket.title}</h3>
+                            <div class="ticket-meta">
+                                <span><i class='bx bx-calendar'></i> ${ticket.date}</span>
+                                <span><i class='bx bx-time-five'></i> ${ticket.time}</span>
+                                <span><i class='bx bx-chair'></i> ${ticket.seats.length} Seat(s)</span>
+                            </div>
+                            <div class="ticket-seats-row">
+                                <strong style="color:#fff; font-size:0.85rem;">Seats:</strong>
+                                ${seatsHTML}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ticket-right">
+                        <div class="ticket-barcode-box">
+                            ${generateBarcodeSVG(ticket.id)}
+                        </div>
+                        <span class="ticket-price-tag">Total Paid: ${ticket.totalPrice}</span>
+                        <button class="cancel-ticket-btn" onclick="cancelTicket('${ticket.id}')">Cancel Ticket</button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function cancelTicket(id) {
+            let bookings = JSON.parse(localStorage.getItem('myBookings') || '[]');
+            bookings = bookings.filter(t => t.id !== id);
+            localStorage.setItem('myBookings', JSON.stringify(bookings));
+            renderBookings();
+        }
+
+        document.addEventListener('DOMContentLoaded', renderBookings);
+    </script>
+</body>
+</html>
