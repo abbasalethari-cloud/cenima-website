@@ -1805,3 +1805,157 @@ header {
 header {
     z-index: 9999 !important;
 }
+
+/* تنسيق الشريط العلوي لشاشة الهاتف */
+@media (max-width: 768px) {
+  header {
+    padding: 12px 5%;
+  }
+
+  #menu-icon {
+    display: block !important;
+    font-size: 28px;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .head-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-btn {
+    white-space: nowrap;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .navigation {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background-color: #0d0d0d;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+    gap: 15px;
+    display: none;
+    z-index: 1000;
+  }
+
+  .navigation.active {
+    display: flex;
+  }
+}
+header {
+    padding: 12px 5%;
+    width: 100vw;
+    box-sizing: border-box;
+  }
+
+  @media (max-width: 768px) {
+  html, body {
+    overflow-x: hidden !important;
+    max-width: 100% !important;
+  }
+
+  .home-page {
+    padding: 90px 5% 30px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .home-page > div {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .home-page div {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .home-page h1, .home-page h2 {
+    font-size: 36px !important;
+    line-height: 1.2 !important;
+  }
+
+  .home-page p {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    max-width: 100% !important;
+  }
+}
+/* تنسيق صفحة الأفلام لشاشة الهاتف */
+@media (max-width: 768px) {
+  .movie-page {
+    padding: 90px 5% 40px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .movie-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 25px !important;
+    width: 100% !important;
+  }
+
+  .filter-sidebar,
+  .movie-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    position: static !important;
+    box-sizing: border-box !important;
+  }
+
+  /* البانر العلوي */
+  .featured-banner {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 220px !important;
+    padding: 20px !important;
+    box-sizing: border-box !important;
+  }
+
+  .banner-info h2 {
+    font-size: 24px !important;
+  }
+
+  .banner-btns {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  /* شبكة الأفلام: بطاقتان في كل صف */
+  .movies-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+
+  .m-card {
+    width: 100% !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  .m-card img {
+    height: 180px !important;
+    object-fit: cover !important;
+  }
+
+  .m-card h3 {
+    font-size: 14px !important;
+  }
+
+  .m-buy-btn {
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+  }
+}

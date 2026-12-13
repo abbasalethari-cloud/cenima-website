@@ -505,5 +505,15 @@
             }
         })();
     </script>
+    <script>
+  const menuIcon = document.querySelector('#menu-icon');
+  const navigation = document.querySelector('.navigation');
+
+  if (menuIcon && navigation) {
+    menuIcon.onclick = () => {
+      navigation.classList.toggle('active');
+    };
+  }
+</script>
 </body>
 </html>
