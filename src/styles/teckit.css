@@ -113,7 +113,7 @@ section{
     position: relative;
     width: 100%;
     height: 100vh;
-    background-image: url(/image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg);
+    background-image: url(/cenima-website/image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg);
     background-size: cover;
     background-position: center center;
     display: flex;
@@ -179,10 +179,10 @@ section{
     margin-bottom: 35px;
 }
 @keyframes slide {
-    0%, 29%   { background-image: url(/image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg); }
-    33%, 62%  { background-image: url(/image-file/ncNMAhxUTpiX42NWbudCwGnIuip.jpg); }
-    66%, 95%  { background-image: url(/image-file/4IwoYgyFdBCELwCr9VmEH1u0wwF.jpg); }
-    100%      { background-image: url(/image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg); }
+    0%, 29%   { background-image: url(/cenima-website/image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg); }
+    33%, 62%  { background-image: url(/cenima-website/image-file/ncNMAhxUTpiX42NWbudCwGnIuip.jpg); }
+    66%, 95%  { background-image: url(/cenima-website/image-file/4IwoYgyFdBCELwCr9VmEH1u0wwF.jpg); }
+    100%      { background-image: url(/cenima-website/image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg); }
 }
 
 @keyframes text1 {
@@ -2047,3 +2047,4 @@ header {
 .chat-input-row input:focus {
     border-color: var(--secoundry-color);
 }
+

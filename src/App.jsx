@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { CinemaProvider } from './context/CinemaContext';
 import Header from './components/Header';
 import HomePage from './pages/HomePage';
@@ -11,7 +11,7 @@ import SeatLayoutPage from './pages/SeatLayoutPage';
 export default function App() {
   return (
     <CinemaProvider>
-      <BrowserRouter>
+      <HashRouter>
         <Header />
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -22,7 +22,7 @@ export default function App() {
           <Route path="/seat-layout" element={<SeatLayoutPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </BrowserRouter>
+      </HashRouter>
     </CinemaProvider>
   );
 }
