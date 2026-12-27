@@ -1,4 +1,4 @@
-*{
+﻿*{
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -113,7 +113,7 @@ section{
     position: relative;
     width: 100%;
     height: 100vh;
-    background-image: url(image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg);
+    background-image: url(/image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg);
     background-size: cover;
     background-position: center center;
     display: flex;
@@ -179,10 +179,10 @@ section{
     margin-bottom: 35px;
 }
 @keyframes slide {
-    0%, 29%   { background-image: url(image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg); }
-    33%, 62%  { background-image: url(image-file/ncNMAhxUTpiX42NWbudCwGnIuip.jpg); }
-    66%, 95%  { background-image: url(image-file/4IwoYgyFdBCELwCr9VmEH1u0wwF.jpg); }
-    100%      { background-image: url(image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg); }
+    0%, 29%   { background-image: url(/image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg); }
+    33%, 62%  { background-image: url(/image-file/ncNMAhxUTpiX42NWbudCwGnIuip.jpg); }
+    66%, 95%  { background-image: url(/image-file/4IwoYgyFdBCELwCr9VmEH1u0wwF.jpg); }
+    100%      { background-image: url(/image-file/9tmRI3jF1EFNzohS7IJ7BRH5V5Y.jpg); }
 }
 
 @keyframes text1 {
@@ -609,7 +609,7 @@ section{
     color: var(--text-color);
 }
 
-/* 1. تحسين الهيدر وتمييز الصفحة النشطة */
+/* 1. طھط­ط³ظٹظ† ط§ظ„ظ‡ظٹط¯ط± ظˆطھظ…ظٹظٹط² ط§ظ„طµظپط­ط© ط§ظ„ظ†ط´ط·ط© */
 header {
     background-color: rgba(23, 23, 23, 0.85);
     backdrop-filter: blur(10px);
@@ -621,7 +621,7 @@ header {
     font-weight: 600;
 }
 
-/* 2. لمعة دافئة للقائمة الجانبية وتنسيق مربعات الاختيار */
+/* 2. ظ„ظ…ط¹ط© ط¯ط§ظپط¦ط© ظ„ظ„ظ‚ط§ط¦ظ…ط© ط§ظ„ط¬ط§ظ†ط¨ظٹط© ظˆطھظ†ط³ظٹظ‚ ظ…ط±ط¨ط¹ط§طھ ط§ظ„ط§ط®طھظٹط§ط± */
 .filter-sidebar {
     background: radial-gradient(circle at top left, #3d2c1e 0%, #201f24 65%);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
@@ -654,7 +654,7 @@ header {
     box-shadow: 0 0 8px rgba(253, 101, 0, 0.5);
 }
 
-/* 3. تكبير صور البطاقات وإضافة ظل سينمائي */
+/* 3. طھظƒط¨ظٹط± طµظˆط± ط§ظ„ط¨ط·ط§ظ‚ط§طھ ظˆط¥ط¶ط§ظپط© ط¸ظ„ ط³ظٹظ†ظ…ط§ط¦ظٹ */
 .m-card {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
@@ -663,7 +663,7 @@ header {
     height: 230px;
 }
 
-/* 4. تحسين توازن البانر العلوي */
+/* 4. طھط­ط³ظٹظ† طھظˆط§ط²ظ† ط§ظ„ط¨ط§ظ†ط± ط§ظ„ط¹ظ„ظˆظٹ */
 .featured-banner {
     height: 290px;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
@@ -673,7 +673,7 @@ header {
     position: relative;
 }
 
-/* زر القلب فوق صورة البطاقة */
+/* ط²ط± ط§ظ„ظ‚ظ„ط¨ ظپظˆظ‚ طµظˆط±ط© ط§ظ„ط¨ط·ط§ظ‚ط© */
 .m-card {
     position: relative;
 }
@@ -706,7 +706,7 @@ header {
     color: #ff3b30;
 }
 
-/* قسم المفضلة Favorite */
+/* ظ‚ط³ظ… ط§ظ„ظ…ظپط¶ظ„ط© Favorite */
 .favorite-page {
     display: block;
     padding: 110px 8% 60px;
@@ -725,7 +725,7 @@ header {
     font-size: 1rem;
 }
 
-/* ================= نافذة اختيار المقاعد والحجز ================= */
+/* ================= ظ†ط§ظپط°ط© ط§ط®طھظٹط§ط± ط§ظ„ظ…ظ‚ط§ط¹ط¯ ظˆط§ظ„ط­ط¬ط² ================= */
 .booking-modal-overlay {
     position: fixed;
     inset: 0;
@@ -813,7 +813,7 @@ header {
     font-size: 0.95rem;
 }
 
-/* اختيار اليوم والوقت */
+/* ط§ط®طھظٹط§ط± ط§ظ„ظٹظˆظ… ظˆط§ظ„ظˆظ‚طھ */
 .selector-row {
     margin-bottom: 14px;
 }
@@ -849,7 +849,7 @@ header {
     border-color: var(--secoundry-color);
 }
 
-/* شاشة السينما والمقاعد */
+/* ط´ط§ط´ط© ط§ظ„ط³ظٹظ†ظ…ط§ ظˆط§ظ„ظ…ظ‚ط§ط¹ط¯ */
 .screen-wrapper {
     margin: 18px 0 14px;
     text-align: center;
@@ -894,7 +894,7 @@ header {
 }
 
 .seat:nth-child(8n + 4) {
-    margin-right: 12px; /* ممر الوسط */
+    margin-right: 12px; /* ظ…ظ…ط± ط§ظ„ظˆط³ط· */
 }
 
 .seat:hover:not(.occupied) {
@@ -977,7 +977,7 @@ header {
     color: var(--text-color);
 }
 
-/* شاشة نجاح الحجز والباركود الفوري */
+/* ط´ط§ط´ط© ظ†ط¬ط§ط­ ط§ظ„ط­ط¬ط² ظˆط§ظ„ط¨ط§ط±ظƒظˆط¯ ط§ظ„ظپظˆط±ظٹ */
 .success-ticket-box {
     text-align: center;
     padding: 10px 0;
@@ -1015,7 +1015,7 @@ header {
     gap: 12px;
 }
 
-/* ================= صفحة My Booking ================= */
+/* ================= طµظپط­ط© My Booking ================= */
 .booking-page {
     padding: 110px 8% 60px;
     background-color: var(--bg-color);
@@ -1136,7 +1136,7 @@ header {
     background: rgba(0, 0, 0, 0.2);
 }
 
-/* دوائر قص التذكرة */
+/* ط¯ظˆط§ط¦ط± ظ‚طµ ط§ظ„طھط°ظƒط±ط© */
 .ticket-right::before,
 .ticket-right::after {
     content: "";
@@ -1189,7 +1189,7 @@ header {
     }
     .ticket-right::before, .ticket-right::after { display: none; }
 }
-/* ================= صفحة Seat Layout ================= */
+/* ================= طµظپط­ط© Seat Layout ================= */
 .seat-layout-page {
     padding: 110px 8% 60px;
     background-color: var(--bg-color);
@@ -1212,7 +1212,7 @@ header {
     font-size: 0.95rem;
 }
 
-/* أزرار التبديل بين القاعات */
+/* ط£ط²ط±ط§ط± ط§ظ„طھط¨ط¯ظٹظ„ ط¨ظٹظ† ط§ظ„ظ‚ط§ط¹ط§طھ */
 .hall-tabs {
     display: flex;
     justify-content: center;
@@ -1248,7 +1248,7 @@ header {
     box-shadow: 0 6px 20px rgba(253, 101, 0, 0.35);
 }
 
-/* شريط مميزات القاعة المختارة */
+/* ط´ط±ظٹط· ظ…ظ…ظٹط²ط§طھ ط§ظ„ظ‚ط§ط¹ط© ط§ظ„ظ…ط®طھط§ط±ط© */
 .hall-info-bar {
     max-width: 920px;
     margin: 0 auto 28px;
@@ -1292,7 +1292,7 @@ header {
     font-size: 0.9rem;
 }
 
-/* تقسيم القاعة + ملخص الحجز */
+/* طھظ‚ط³ظٹظ… ط§ظ„ظ‚ط§ط¹ط© + ظ…ظ„ط®طµ ط§ظ„ط­ط¬ط² */
 .auditorium-wrapper {
     max-width: 1050px;
     margin: 0 auto;
@@ -1364,12 +1364,12 @@ header {
     transition: all 0.2s ease;
 }
 
-/* ممر الوسط بعد المقعد الخامس */
+/* ظ…ظ…ط± ط§ظ„ظˆط³ط· ط¨ط¹ط¯ ط§ظ„ظ…ظ‚ط¹ط¯ ط§ظ„ط®ط§ظ…ط³ */
 .aud-seat.aisle-gap {
     margin-right: 18px;
 }
 
-/* مقاعد VIP الخلفية */
+/* ظ…ظ‚ط§ط¹ط¯ VIP ط§ظ„ط®ظ„ظپظٹط© */
 .aud-seat.vip-seat {
     border-color: rgba(254, 197, 13, 0.55);
     color: var(--third-color);
@@ -1418,7 +1418,7 @@ header {
     border: 1px solid var(--third-color);
 }
 
-/* بطاقة ملخص الحجز الجانبية */
+/* ط¨ط·ط§ظ‚ط© ظ…ظ„ط®طµ ط§ظ„ط­ط¬ط² ط§ظ„ط¬ط§ظ†ط¨ظٹط© */
 .seat-summary-card {
     background: #222126;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1491,14 +1491,14 @@ header {
         grid-template-columns: 1fr;
     }
 }
-/* ================= صفحة Movie Details ================= */
+/* ================= طµظپط­ط© Movie Details ================= */
 .details-page {
     padding: 105px 8% 60px;
     background-color: var(--bg-color);
     min-height: 100vh;
 }
 
-/* شريط اختيار الفيلم في الأعلى */
+/* ط´ط±ظٹط· ط§ط®طھظٹط§ط± ط§ظ„ظپظٹظ„ظ… ظپظٹ ط§ظ„ط£ط¹ظ„ظ‰ */
 .movie-switcher-bar {
     display: flex;
     align-items: center;
@@ -1539,7 +1539,7 @@ header {
     cursor: pointer;
 }
 
-/* حاوية تفاصيل الفيلم الرئيسية */
+/* ط­ط§ظˆظٹط© طھظپط§طµظٹظ„ ط§ظ„ظپظٹظ„ظ… ط§ظ„ط±ط¦ظٹط³ظٹط© */
 .details-hero-card {
     position: relative;
     border-radius: 22px;
@@ -1741,7 +1741,7 @@ header {
     background: rgba(255, 59, 48, 0.12);
 }
 
-/* نافذة الإعلان التشويقي Trailer */
+/* ظ†ط§ظپط°ط© ط§ظ„ط¥ط¹ظ„ط§ظ† ط§ظ„طھط´ظˆظٹظ‚ظٹ Trailer */
 .trailer-box {
     background: #141317;
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1806,7 +1806,7 @@ header {
     z-index: 9999 !important;
 }
 
-/* تنسيق الشريط العلوي لشاشة الهاتف */
+/* طھظ†ط³ظٹظ‚ ط§ظ„ط´ط±ظٹط· ط§ظ„ط¹ظ„ظˆظٹ ظ„ط´ط§ط´ط© ط§ظ„ظ‡ط§طھظپ */
 @media (max-width: 768px) {
   header {
     padding: 12px 5%;
@@ -1889,7 +1889,7 @@ header {
     max-width: 100% !important;
   }
 }
-/* تنسيق صفحة الأفلام لشاشة الهاتف */
+/* طھظ†ط³ظٹظ‚ طµظپط­ط© ط§ظ„ط£ظپظ„ط§ظ… ظ„ط´ط§ط´ط© ط§ظ„ظ‡ط§طھظپ */
 @media (max-width: 768px) {
   .movie-page {
     padding: 90px 5% 40px !important;
@@ -1912,7 +1912,7 @@ header {
     box-sizing: border-box !important;
   }
 
-  /* البانر العلوي */
+  /* ط§ظ„ط¨ط§ظ†ط± ط§ظ„ط¹ظ„ظˆظٹ */
   .featured-banner {
     width: 100% !important;
     height: auto !important;
@@ -1931,7 +1931,7 @@ header {
     gap: 10px !important;
   }
 
-  /* شبكة الأفلام: بطاقتان في كل صف */
+  /* ط´ط¨ظƒط© ط§ظ„ط£ظپظ„ط§ظ…: ط¨ط·ط§ظ‚طھط§ظ† ظپظٹ ظƒظ„ طµظپ */
   .movies-grid {
     display: grid !important;
     grid-template-columns: repeat(2, 1fr) !important;
@@ -1958,4 +1958,92 @@ header {
     padding: 6px 10px !important;
     font-size: 11px !important;
   }
+}
+
+/* ===== React App Enhancements ===== */
+.movie-search-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    background-color: #121212;
+    color: var(--text-color);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.25s;
+}
+
+.movie-search-input:focus {
+    border-color: var(--secoundry-color);
+}
+
+.reset-filter-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #444;
+    background-color: transparent;
+    color: var(--para-color);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.reset-filter-btn:hover {
+    border-color: var(--secoundry-color);
+    color: var(--text-color);
+}
+
+.chat-box-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 12px;
+    background-color: #141414;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    border: 1px solid #2b2b2b;
+}
+
+.chat-bubble {
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    max-width: 85%;
+}
+
+.chat-bubble.bot {
+    align-self: flex-start;
+    background-color: #262626;
+    color: #eee;
+}
+
+.chat-bubble.user {
+    align-self: flex-end;
+    background-color: var(--secoundry-color);
+    color: #fff;
+}
+
+.chat-input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.chat-input-row input {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    background-color: #141414;
+    color: #fff;
+    outline: none;
+}
+
+.chat-input-row input:focus {
+    border-color: var(--secoundry-color);
 }
