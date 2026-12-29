@@ -1,8 +1,8 @@
 const BASE = import.meta.env.BASE_URL || '/cenima-website/';
 
 export const fallbackBranches = [
-  { id: 1, code: 'RUH-NORTH', name_en: 'Al-Nakheel Cinema Hub', name_ar: 'سينما النخيل - الشمال', city: 'Riyadh' },
-  { id: 2, code: 'JED-SEA', name_en: 'Red Sea Promenade', name_ar: 'سينما واجهة البحر', city: 'Jeddah' },
+  { id: 1, code: 'BGW-MANSOUR', name_en: 'Mansour Cinema Hub', name_ar: 'بغداد - سينما المنصور', city: 'Baghdad' },
+  { id: 2, code: 'BSR-TIME', name_en: 'Basra Promenade Cinema', name_ar: 'البصرة - سينما تايمز', city: 'Basra' },
 ];
 
 export const fallbackHalls = [
@@ -15,7 +15,7 @@ export const fallbackHalls = [
     rows: ['A', 'B', 'C', 'D', 'E', 'F'],
     seats_per_row: 10,
     vip_rows: ['E', 'F'],
-    vip_surcharge_cents: 2000,
+    vip_surcharge_cents: 500000,
     features: ['Luxury Leather Recliners', 'Dolby Atmos 3D Sound', 'In-Seat Service'],
   },
   {
@@ -27,7 +27,7 @@ export const fallbackHalls = [
     rows: ['A', 'B', 'C', 'D', 'E', 'F'],
     seats_per_row: 10,
     vip_rows: ['E', 'F'],
-    vip_surcharge_cents: 1500,
+    vip_surcharge_cents: 400000,
     features: ['Extra Legroom Comfort', '4K Laser Projection'],
   },
   {
@@ -39,7 +39,7 @@ export const fallbackHalls = [
     rows: ['A', 'B', 'C', 'D', 'E', 'F'],
     seats_per_row: 10,
     vip_rows: ['E', 'F'],
-    vip_surcharge_cents: 1000,
+    vip_surcharge_cents: 300000,
     features: ['Cozy Standard Seating', 'Best Value Tickets'],
   },
 ];
@@ -215,15 +215,15 @@ function buildDefaultDemoShowtimes() {
       format: 'IMAX',
       language: m1.language,
       subtitle_language: m1.subtitle_language,
-      base_price_cents: 6500,
-      currency: 'SAR',
+      base_price_cents: 1500000,
+      currency: 'IQD',
       ...m1,
       branch_name_en: fallbackBranches[0].name_en,
       branch_name_ar: fallbackBranches[0].name_ar,
       hall_name_en: fallbackHalls[0].name_en,
       hall_name_ar: fallbackHalls[0].name_ar,
       hall_tier: 'platinum',
-      vip_surcharge_cents: 2000,
+      vip_surcharge_cents: 500000,
       available_seats_count: 54,
     });
     showtimes.push({
@@ -237,15 +237,15 @@ function buildDefaultDemoShowtimes() {
       format: '2D',
       language: m2.language,
       subtitle_language: m2.subtitle_language,
-      base_price_cents: 4500,
-      currency: 'SAR',
+      base_price_cents: 1200000,
+      currency: 'IQD',
       ...m2,
       branch_name_en: fallbackBranches[0].name_en,
       branch_name_ar: fallbackBranches[0].name_ar,
       hall_name_en: fallbackHalls[1].name_en,
       hall_name_ar: fallbackHalls[1].name_ar,
       hall_tier: 'gold',
-      vip_surcharge_cents: 1500,
+      vip_surcharge_cents: 400000,
       available_seats_count: 58,
     });
   }

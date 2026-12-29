@@ -14,8 +14,8 @@ export function seedIfEmpty(db, basePath = '/cenima-website') {
   const insertBranch = db.prepare(
     'INSERT INTO branches (code, name_en, name_ar, city, timezone) VALUES (?, ?, ?, ?, ?)'
   );
-  const b1 = insertBranch.run('RUH-NORTH', 'Al-Nakheel Cinema Hub', 'سينما النخيل - الشمال', 'Riyadh', config.timezone).lastInsertRowid;
-  const b2 = insertBranch.run('JED-SEA', 'Red Sea Promenade', 'سينما واجهة البحر', 'Jeddah', config.timezone).lastInsertRowid;
+  const b1 = insertBranch.run('BGW-MANSOUR', 'Mansour Cinema Hub', 'بغداد - سينما المنصور', 'Baghdad', config.timezone).lastInsertRowid;
+  const b2 = insertBranch.run('BSR-TIME', 'Basra Promenade Cinema', 'البصرة - سينما تايمز', 'Basra', config.timezone).lastInsertRowid;
 
   const insertHall = db.prepare(`
     INSERT INTO halls (branch_id, name_en, name_ar, tier, rows_json, seats_per_row, vip_rows_json, cleaning_minutes, vip_surcharge_cents, features_json)
@@ -31,7 +31,7 @@ export function seedIfEmpty(db, basePath = '/cenima-website') {
     10,
     JSON.stringify(['E', 'F']),
     25,
-    2000,
+    500000,
     JSON.stringify([
       { icon: 'bx-chair', text: 'Luxury Leather Recliners', text_ar: 'مقاعد جلدية فاخرة' },
       { icon: 'bx-volume-full', text: 'Dolby Atmos 3D Sound', text_ar: 'صوت دولبي أتموس' },
@@ -48,7 +48,7 @@ export function seedIfEmpty(db, basePath = '/cenima-website') {
     10,
     JSON.stringify(['E', 'F']),
     20,
-    1500,
+    400000,
     JSON.stringify([
       { icon: 'bx-expand-alt', text: 'Extra Legroom Comfort', text_ar: 'مساحة أرجل إضافية' },
       { icon: 'bx-tv', text: '4K Laser Projection', text_ar: 'عرض ليزر 4K' },
@@ -64,7 +64,7 @@ export function seedIfEmpty(db, basePath = '/cenima-website') {
     10,
     JSON.stringify(['E', 'F']),
     15,
-    1000,
+    300000,
     JSON.stringify([
       { icon: 'bx-happy', text: 'Cozy Standard Seating', text_ar: 'مقاعد مريحة' },
       { icon: 'bx-purchase-tag', text: 'Best Value Tickets', text_ar: 'أفضل قيمة للتذكرة' },
@@ -254,23 +254,23 @@ export function seedIfEmpty(db, basePath = '/cenima-website') {
   `);
 
   const slots = [
-    { dayOffset: 0, movieIdx: 0, branch: b1, hall: hPlat1, hour: 19, min: 30, format: 'IMAX', price: 6500 },
-    { dayOffset: 0, movieIdx: 1, branch: b1, hall: hGold1, hour: 17, min: 0, format: '2D', price: 4500 },
-    { dayOffset: 0, movieIdx: 2, branch: b1, hall: hGold1, hour: 21, min: 30, format: '3D', price: 5500 },
-    { dayOffset: 0, movieIdx: 4, branch: b2, hall: hSilver2, hour: 16, min: 30, format: '2D', price: 3500 },
-    { dayOffset: 1, movieIdx: 0, branch: b1, hall: hPlat1, hour: 20, min: 0, format: 'IMAX', price: 6500 },
-    { dayOffset: 1, movieIdx: 3, branch: b1, hall: hGold1, hour: 18, min: 15, format: '2D', price: 4500 },
-    { dayOffset: 1, movieIdx: 5, branch: b2, hall: hSilver2, hour: 21, min: 0, format: '2D', price: 3500 },
-    { dayOffset: 2, movieIdx: 6, branch: b1, hall: hPlat1, hour: 19, min: 0, format: '3D', price: 6000 },
-    { dayOffset: 2, movieIdx: 1, branch: b2, hall: hSilver2, hour: 18, min: 0, format: '2D', price: 3500 },
+    { dayOffset: 0, movieIdx: 0, branch: b1, hall: hPlat1, hour: 19, min: 30, format: 'IMAX', price: 1500000 },
+    { dayOffset: 0, movieIdx: 1, branch: b1, hall: hGold1, hour: 17, min: 0, format: '2D', price: 1200000 },
+    { dayOffset: 0, movieIdx: 2, branch: b1, hall: hGold1, hour: 21, min: 30, format: '3D', price: 1400000 },
+    { dayOffset: 0, movieIdx: 4, branch: b2, hall: hSilver2, hour: 16, min: 30, format: '2D', price: 1000000 },
+    { dayOffset: 1, movieIdx: 0, branch: b1, hall: hPlat1, hour: 20, min: 0, format: 'IMAX', price: 1500000 },
+    { dayOffset: 1, movieIdx: 3, branch: b1, hall: hGold1, hour: 18, min: 15, format: '2D', price: 1200000 },
+    { dayOffset: 1, movieIdx: 5, branch: b2, hall: hSilver2, hour: 21, min: 0, format: '2D', price: 1000000 },
+    { dayOffset: 2, movieIdx: 6, branch: b1, hall: hPlat1, hour: 19, min: 0, format: '3D', price: 1400000 },
+    { dayOffset: 2, movieIdx: 1, branch: b2, hall: hSilver2, hour: 18, min: 0, format: '2D', price: 1000000 },
     // Day 3 intentionally left empty to demonstrate empty-day UX!
-    { dayOffset: 4, movieIdx: 0, branch: b1, hall: hPlat1, hour: 20, min: 30, format: 'IMAX', price: 6500 },
-    { dayOffset: 4, movieIdx: 4, branch: b1, hall: hGold1, hour: 16, min: 0, format: '2D', price: 4000 },
-    { dayOffset: 5, movieIdx: 2, branch: b1, hall: hPlat1, hour: 22, min: 0, format: '3D', price: 6000 },
-    { dayOffset: 6, movieIdx: 3, branch: b2, hall: hSilver2, hour: 19, min: 30, format: '2D', price: 3500 },
+    { dayOffset: 4, movieIdx: 0, branch: b1, hall: hPlat1, hour: 20, min: 30, format: 'IMAX', price: 1500000 },
+    { dayOffset: 4, movieIdx: 4, branch: b1, hall: hGold1, hour: 16, min: 0, format: '2D', price: 1200000 },
+    { dayOffset: 5, movieIdx: 2, branch: b1, hall: hPlat1, hour: 22, min: 0, format: '3D', price: 1400000 },
+    { dayOffset: 6, movieIdx: 3, branch: b2, hall: hSilver2, hour: 19, min: 30, format: '2D', price: 1000000 },
     // Next week
-    { dayOffset: 7, movieIdx: 0, branch: b1, hall: hPlat1, hour: 19, min: 30, format: 'IMAX', price: 6500, nextWeek: true },
-    { dayOffset: 8, movieIdx: 6, branch: b1, hall: hGold1, hour: 20, min: 0, format: '3D', price: 5000, nextWeek: true },
+    { dayOffset: 7, movieIdx: 0, branch: b1, hall: hPlat1, hour: 19, min: 30, format: 'IMAX', price: 1500000, nextWeek: true },
+    { dayOffset: 8, movieIdx: 6, branch: b1, hall: hGold1, hour: 20, min: 0, format: '3D', price: 1400000, nextWeek: true },
   ];
 
   for (const s of slots) {
@@ -311,8 +311,8 @@ export function seedIfEmpty(db, basePath = '/cenima-website') {
   const pastEnd = addDaysISO(today, -1) + 'T23:59:59Z';
 
   insertPromo.run('HORIZON20', 'percent_discount', 20, config.currency, pastStart, futureEnd, 500, 5, 1, 1, 0, null, null);
-  insertPromo.run('MADA50', 'fixed_price', 3500, config.currency, pastStart, futureEnd, 200, 2, 1, 1, 0, JSON.stringify(['mada']), JSON.stringify(['ALRAJHI', 'SNB']));
-  insertPromo.run('VISA15', 'fixed_discount', 1500, config.currency, pastStart, futureEnd, 200, 2, 1, 2, 5000, JSON.stringify(['visa']), null);
+  insertPromo.run('IQMASTER20', 'percent_discount', 20, config.currency, pastStart, futureEnd, 300, 3, 1, 1, 0, JSON.stringify(['mastercard']), JSON.stringify(['QI', 'TBI', 'FIB', 'ALTAIF']));
+  insertPromo.run('QI5000', 'fixed_discount', 500000, config.currency, pastStart, futureEnd, 200, 2, 1, 1, 1000000, JSON.stringify(['mastercard']), JSON.stringify(['QI', 'TBI', 'FIB']));
   insertPromo.run('EXPIRED10', 'percent_discount', 10, config.currency, pastStart, pastEnd, 100, 1, 1, 1, 0, null, null);
 
   // Optional bootstrap admin ONLY if explicitly provided via environment variables

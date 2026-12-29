@@ -122,31 +122,31 @@ test('2. Weekly schedule & RBAC & Overlap & Promo & Payment & Race Condition & I
   });
   assert.equal(expPromo.status, 400);
 
-  // Promo validation: MADA50 rejected with visa, accepted with mada + ALRAJHI
-  const visaMadaPromo = await fetch(`${baseUrl}/promo/validate`, {
+  // Promo validation: IQMASTER20 rejected with visa, accepted with mastercard + QI
+  const visaMasterPromo = await fetch(`${baseUrl}/promo/validate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       showtimeId: firstShowtime.id,
       seatIds: ['A1'],
-      promoCode: 'MADA50',
+      promoCode: 'IQMASTER20',
       cardBrand: 'visa',
     }),
   });
-  assert.equal(visaMadaPromo.status, 400);
+  assert.equal(visaMasterPromo.status, 400);
 
-  const validMadaPromo = await fetch(`${baseUrl}/promo/validate`, {
+  const validIraqiMasterPromo = await fetch(`${baseUrl}/promo/validate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       showtimeId: firstShowtime.id,
       seatIds: ['A1'],
-      promoCode: 'MADA50',
-      cardBrand: 'mada',
-      issuerBank: 'ALRAJHI',
+      promoCode: 'IQMASTER20',
+      cardBrand: 'mastercard',
+      issuerBank: 'QI',
     }),
   });
-  assert.equal(validMadaPromo.status, 200);
+  assert.equal(validIraqiMasterPromo.status, 200);
 
   // Concurrent seat booking race condition on seat A1
   const [race1, race2] = await Promise.all([

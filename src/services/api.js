@@ -45,7 +45,11 @@ export async function apiRequest(path, options = {}) {
   return data;
 }
 
-export function formatMoney(cents, currency = 'SAR') {
+export function formatMoney(cents, currency = 'IQD') {
+  if (currency === 'IQD') {
+    const dinars = Math.round(Number(cents || 0) / 100);
+    return `${dinars.toLocaleString('en-US')} IQD`;
+  }
   const val = (Number(cents || 0) / 100).toFixed(2);
   return `${val} ${currency}`;
 }

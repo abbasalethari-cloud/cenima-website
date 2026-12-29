@@ -22,7 +22,7 @@ export default function Header() {
     if (!trimmed) return;
     let reply = 'You can browse all published weekly movies and showtimes on the Movie page.';
     if (trimmed.toLowerCase().includes('promo')) {
-      reply = 'Try test promo codes HORIZON20, MADA50 (mada cards), or VISA15 during checkout!';
+      reply = 'Try test promo codes IQMASTER20, QI5000 (Iraqi Mastercard), or HORIZON20 during checkout!';
     }
     setChatMessages((prev) => [
       ...prev,

@@ -21,8 +21,8 @@ export default function BookingPage() {
   const [selectedSeats, setSelectedSeats] = useState([]);
 
   const [promoInput, setPromoInput] = useState('');
-  const [cardBrand, setCardBrand] = useState('visa');
-  const [issuerBank, setIssuerBank] = useState('ALRAJHI');
+  const [cardBrand, setCardBrand] = useState('mastercard');
+  const [issuerBank, setIssuerBank] = useState('QI');
   const [promoMsg, setPromoMsg] = useState(null);
   const [serverQuote, setServerQuote] = useState(null);
 
@@ -124,13 +124,18 @@ export default function BookingPage() {
         const taxCents = Math.round((pricing.subtotal - discountCents) * 0.15);
         setServerQuote({ discountCents, taxCents, totalCents: pricing.subtotal - discountCents + taxCents });
         setPromoMsg({ ok: true, text: '20% discount applied (Demo)' });
-      } else if (code === 'MADA50' && cardBrand !== 'mada') {
-        setPromoMsg({ ok: false, text: 'This promo code is only available for mada cards' });
-      } else if (code === 'MADA50') {
-        const discountCents = Math.max(0, pricing.subtotal - 3500 * selectedSeats.length);
+      } else if ((code === 'IQMASTER20' || code === 'QI5000') && cardBrand !== 'mastercard') {
+        setPromoMsg({ ok: false, text: 'This promo code is only available for Iraqi Mastercard' });
+      } else if (code === 'IQMASTER20') {
+        const discountCents = Math.floor(pricing.subtotal * 0.2);
         const taxCents = Math.round((pricing.subtotal - discountCents) * 0.15);
         setServerQuote({ discountCents, taxCents, totalCents: pricing.subtotal - discountCents + taxCents });
-        setPromoMsg({ ok: true, text: 'Fixed mada price applied (Demo)' });
+        setPromoMsg({ ok: true, text: '20% Iraqi Mastercard discount applied (Demo)' });
+      } else if (code === 'QI5000') {
+        const discountCents = Math.min(pricing.subtotal, 500000);
+        const taxCents = Math.round((pricing.subtotal - discountCents) * 0.15);
+        setServerQuote({ discountCents, taxCents, totalCents: pricing.subtotal - discountCents + taxCents });
+        setPromoMsg({ ok: true, text: '5,000 IQD QiCard Mastercard discount applied (Demo)' });
       } else {
         setPromoMsg({ ok: false, text: 'Invalid promo code' });
       }
@@ -170,7 +175,7 @@ export default function BookingPage() {
 
     if (!apiOnline) {
       const ref = `BK-DEMO-${Math.floor(100000 + Math.random() * 900000)}`;
-      setPendingBooking({ booking_ref: ref, total_cents: pricing.total, currency: showtime.currency || 'SAR' });
+      setPendingBooking({ booking_ref: ref, total_cents: pricing.total, currency: showtime.currency || 'IQD' });
       setPaymentIntent({ intentId: `pi_demo_${Date.now()}` });
       setSubmitting(false);
       return;
@@ -354,24 +359,40 @@ export default function BookingPage() {
           </div>
 
           <div className="summary-field">
-            <label>Card Network (Gateway Metadata):</label>
-            <select
-              className="summary-select"
-              value={cardBrand}
-              disabled={Boolean(pendingBooking)}
-              onChange={(e) => {
-                setCardBrand(e.target.value);
-                setServerQuote(null);
-              }}
-            >
-              <option value="visa">Visa</option>
-              <option value="mastercard">Mastercard</option>
-              <option value="mada">mada</option>
-            </select>
+            <label>Iraqi Payment Card &amp; Bank (Gateway Metadata):</label>
+            <div className="promo-row-inline">
+              <select
+                className="summary-select"
+                value={cardBrand}
+                disabled={Boolean(pendingBooking)}
+                onChange={(e) => {
+                  setCardBrand(e.target.value);
+                  setServerQuote(null);
+                }}
+              >
+                <option value="mastercard">Iraqi Mastercard (ماستر كارد عراقي)</option>
+                <option value="visa">Visa</option>
+              </select>
+              <select
+                className="summary-select"
+                value={issuerBank}
+                disabled={Boolean(pendingBooking)}
+                onChange={(e) => {
+                  setIssuerBank(e.target.value);
+                  setServerQuote(null);
+                }}
+              >
+                <option value="QI">QiCard (كي كارد)</option>
+                <option value="TBI">Trade Bank of Iraq (TBI)</option>
+                <option value="FIB">First Iraqi Bank (FIB)</option>
+                <option value="ALTAIF">Al-Taif Islamic Bank</option>
+                <option value="OTHER">Other Bank</option>
+              </select>
+            </div>
           </div>
 
           <div className="summary-field">
-            <label>Promo Code (HORIZON20 / MADA50):</label>
+            <label>Promo Code (IQMASTER20 / QI5000 / HORIZON20):</label>
             <div className="promo-row-inline">
               <input
                 type="text"
@@ -411,7 +432,7 @@ export default function BookingPage() {
 
           <div className="summary-total-row">
             <span>Total (incl. VAT &amp; discount):</span>
-            <strong>{formatMoney(pricing.total, showtime?.currency || 'SAR')}</strong>
+            <strong>{formatMoney(pricing.total, showtime?.currency || 'IQD')}</strong>
           </div>
 
           {!pendingBooking ? (

@@ -16,8 +16,8 @@ function getSecret(name, fallbackLabel) {
 export const config = {
   isProd,
   port: Number(process.env.PORT || 4000),
-  currency: (process.env.CINEMA_CURRENCY || 'SAR').toUpperCase(),
-  timezone: process.env.CINEMA_TIMEZONE || 'Asia/Riyadh',
+  currency: (process.env.CINEMA_CURRENCY || 'IQD').toUpperCase(),
+  timezone: process.env.CINEMA_TIMEZONE || 'Asia/Baghdad',
   taxRate: Number(process.env.CINEMA_TAX_RATE || 0.15),
   seatLockTtlSeconds: Number(process.env.SEAT_LOCK_TTL_SECONDS || 600),
   dbPath: process.env.DB_PATH || path.join(process.cwd(), 'server', 'data', 'cinema.db'),

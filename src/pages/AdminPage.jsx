@@ -33,7 +33,7 @@ export default function AdminPage() {
     format: '2D',
     language: 'English',
     subtitle_language: 'Arabic',
-    base_price_cents: 5000,
+    base_price_cents: 1500000,
   });
 
   const [newMovie, setNewMovie] = useState({
@@ -135,7 +135,7 @@ export default function AdminPage() {
         display_time_local: stForm.display_time_local,
         format: stForm.format,
         base_price_cents: Number(stForm.base_price_cents),
-        currency: 'SAR',
+        currency: 'IQD',
         branch_name_en: branch.name_en,
         branch_name_ar: branch.name_ar,
         hall_name_en: hall.name_en,
@@ -321,7 +321,7 @@ export default function AdminPage() {
               </div>
 
               <div className="summary-field">
-                <label>Format &amp; Price (Halalas/Cents, e.g. 5000 = 50.00 SAR):</label>
+                <label>Format &amp; Price (Minor Units, e.g. 1500000 = 15,000 IQD):</label>
                 <div className="promo-row-inline">
                   <select className="summary-select" value={stForm.format} onChange={(e) => setStForm({ ...stForm, format: e.target.value })}>
                     <option value="2D">2D</option>
