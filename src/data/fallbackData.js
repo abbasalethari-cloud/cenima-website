@@ -58,7 +58,8 @@ export const fallbackMovies = [
     subtitle_language: 'Arabic',
     genres: ['Science Fiction', 'Adventure'],
     age_rating: 'PG-13',
-    cast_note: 'فيلم أصلي لعرض الموقع — شخصيات خيالية',
+    cast_note: 'Original Cinema Feature',
+    is_active: 1,
   },
   {
     id: 2,
@@ -73,7 +74,8 @@ export const fallbackMovies = [
     subtitle_language: 'English',
     genres: ['Drama', 'History'],
     age_rating: 'PG-13',
-    cast_note: 'فيلم تجريبي أصلي لعرض الموقع',
+    cast_note: 'Original Cinema Feature',
+    is_active: 1,
   },
   {
     id: 3,
@@ -88,7 +90,8 @@ export const fallbackMovies = [
     subtitle_language: 'Arabic',
     genres: ['Action', 'Thriller'],
     age_rating: '16+',
-    cast_note: 'فيلم تجريبي أصلي لعرض الموقع',
+    cast_note: 'Original Cinema Feature',
+    is_active: 1,
   },
   {
     id: 4,
@@ -103,7 +106,8 @@ export const fallbackMovies = [
     subtitle_language: 'Arabic',
     genres: ['Mystery', 'Science Fiction'],
     age_rating: 'PG-13',
-    cast_note: 'فيلم تجريبي أصلي لعرض الموقع',
+    cast_note: 'Original Cinema Feature',
+    is_active: 1,
   },
   {
     id: 5,
@@ -118,7 +122,8 @@ export const fallbackMovies = [
     subtitle_language: 'English',
     genres: ['Animation', 'Family'],
     age_rating: 'PG',
-    cast_note: 'فيلم تجريبي أصلي لعرض الموقع',
+    cast_note: 'Original Cinema Feature',
+    is_active: 1,
   },
   {
     id: 6,
@@ -133,33 +138,79 @@ export const fallbackMovies = [
     subtitle_language: 'Arabic',
     genres: ['Thriller', 'Adventure'],
     age_rating: '16+',
-    cast_note: 'فيلم تجريبي أصلي لعرض الموقع',
+    cast_note: 'Original Cinema Feature',
+    is_active: 1,
+  },
+  {
+    id: 7,
+    slug: 'crown-of-salt',
+    title_en: 'Crown of Salt',
+    title_ar: 'تاج الملح',
+    description_en: 'In a kingdom built atop crystalline salt flats, an apprentice cartographer discovers a map leading to a lost subterranean river.',
+    description_ar: 'في مملكة شُيدت فوق سهول الملح البلورية، تكتشف رسامة خرائط متدربة خريطة تقود إلى نهر جوفي مفقود.',
+    poster_url: `${BASE}posters/crown-of-salt.svg`,
+    duration_minutes: 138,
+    language: 'English',
+    subtitle_language: 'Arabic',
+    genres: ['Adventure', 'Fantasy'],
+    age_rating: 'PG-13',
+    cast_note: 'Original Cinema Feature',
+    is_active: 1,
+  },
+  {
+    id: 8,
+    slug: 'static-and-silence',
+    title_en: 'Static & Silence',
+    title_ar: 'سكون التردد',
+    description_en: 'An original documentary exploring how acoustic architects design silent sanctuaries inside the world’s busiest cities.',
+    description_ar: 'وثائقي أصلي يستكشف كيف يصمم مهندسو الصوتيات مساحات هادئة وسط أكثر مدن العالم صخبًا.',
+    poster_url: `${BASE}posters/static-and-silence.svg`,
+    duration_minutes: 92,
+    language: 'Arabic',
+    subtitle_language: 'English',
+    genres: ['Documentary'],
+    age_rating: 'G',
+    cast_note: 'Original Cinema Feature',
+    is_active: 1,
   },
 ];
 
-export function buildFallbackSchedule(week = 'this') {
-  const offsetBase = week === 'next' ? 7 : 0;
-  const today = new Date();
-  const days = [];
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(today);
-    d.setDate(today.getDate() + offsetBase + i);
-    const dateStr = d.toISOString().slice(0, 10);
-    days.push({ date: dateStr, showtimeCount: i === 3 ? 0 : 2 });
+export function getDemoMovies() {
+  try {
+    const raw = localStorage.getItem('demoMovieLibrary');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // ignore
   }
+  return fallbackMovies;
+}
 
+export function saveDemoMovies(movies) {
+  localStorage.setItem('demoMovieLibrary', JSON.stringify(movies));
+}
+
+function buildDefaultDemoShowtimes() {
+  const movies = getDemoMovies();
+  const today = new Date();
   const showtimes = [];
-  let idCounter = week === 'next' ? 200 : 100;
-  days.forEach((day, idx) => {
-    if (idx === 3) return; // Empty day example
-    const m1 = fallbackMovies[idx % fallbackMovies.length];
-    const m2 = fallbackMovies[(idx + 1) % fallbackMovies.length];
+  let idCounter = 100;
+  for (let i = 0; i < 14; i++) {
+    if (i === 3) continue; // Empty day example
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+    const dateStr = d.toISOString().slice(0, 10);
+    const m1 = movies[i % movies.length];
+    const m2 = movies[(i + 1) % movies.length];
     showtimes.push({
       id: idCounter++,
       movie_id: m1.id,
+      movie_slug: m1.slug,
       branch_id: 1,
       hall_id: 1,
-      show_date: day.date,
+      show_date: dateStr,
       display_time_local: '19:30',
       format: 'IMAX',
       language: m1.language,
@@ -178,9 +229,10 @@ export function buildFallbackSchedule(week = 'this') {
     showtimes.push({
       id: idCounter++,
       movie_id: m2.id,
+      movie_slug: m2.slug,
       branch_id: 1,
       hall_id: 2,
-      show_date: day.date,
+      show_date: dateStr,
       display_time_local: '21:15',
       format: '2D',
       language: m2.language,
@@ -196,7 +248,43 @@ export function buildFallbackSchedule(week = 'this') {
       vip_surcharge_cents: 1500,
       available_seats_count: 58,
     });
-  });
+  }
+  return showtimes;
+}
+
+export function getDemoShowtimes() {
+  try {
+    const raw = localStorage.getItem('demoPublishedShowtimes');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // ignore
+  }
+  const initial = buildDefaultDemoShowtimes();
+  localStorage.setItem('demoPublishedShowtimes', JSON.stringify(initial));
+  return initial;
+}
+
+export function saveDemoShowtimes(showtimes) {
+  localStorage.setItem('demoPublishedShowtimes', JSON.stringify(showtimes));
+}
+
+export function buildFallbackSchedule(week = 'this') {
+  const offsetBase = week === 'next' ? 7 : 0;
+  const today = new Date();
+  const allShowtimes = getDemoShowtimes();
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + offsetBase + i);
+    const dateStr = d.toISOString().slice(0, 10);
+    const count = allShowtimes.filter((s) => s.show_date === dateStr).length;
+    days.push({ date: dateStr, showtimeCount: count });
+  }
+  const daySet = new Set(days.map((d) => d.date));
+  const showtimes = allShowtimes.filter((s) => daySet.has(s.show_date));
 
   return {
     schedule: {

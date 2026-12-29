@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCinema } from '../context/CinemaContext';
 import { apiRequest, formatMoney } from '../services/api';
-import { buildFallbackSchedule, fallbackMovies } from '../data/fallbackData';
+import { buildFallbackSchedule, getDemoMovies } from '../data/fallbackData';
 
 const FALLBACK_POSTER = `${import.meta.env.BASE_URL || '/cenima-website/'}posters/fallback.svg`;
 
@@ -12,7 +12,7 @@ export default function MovieDetailsPage() {
   const { isFavorite, toggleFavorite } = useCinema();
   const navigate = useNavigate();
 
-  const [movies, setMovies] = useState(fallbackMovies);
+  const [movies, setMovies] = useState(() => getDemoMovies());
   const [showtimes, setShowtimes] = useState([]);
 
   useEffect(() => {
@@ -25,11 +25,11 @@ export default function MovieDetailsPage() {
           apiRequest('/schedule?week=next'),
         ]);
         if (!active) return;
-        setMovies(mRes.movies || fallbackMovies);
+        setMovies(mRes.movies || getDemoMovies());
         setShowtimes([...(sThis.showtimes || []), ...(sNext.showtimes || [])]);
       } catch {
         if (!active) return;
-        setMovies(fallbackMovies);
+        setMovies(getDemoMovies());
         setShowtimes([
           ...buildFallbackSchedule('this').showtimes,
           ...buildFallbackSchedule('next').showtimes,

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useCinema } from '../context/CinemaContext';
 import { apiRequest, formatMoney } from '../services/api';
-import { buildFallbackSchedule, fallbackHalls } from '../data/fallbackData';
+import { getDemoShowtimes, fallbackHalls } from '../data/fallbackData';
 
 function makeIdempotencyKey(prefix) {
   if (crypto?.randomUUID) return `${prefix}-${crypto.randomUUID()}`;
@@ -44,7 +44,7 @@ export default function BookingPage() {
         if (!activeShowtimeId && list[0]) setActiveShowtimeId(String(list[0].id));
       } catch {
         if (!active) return;
-        const fb = buildFallbackSchedule('this').showtimes;
+        const fb = getDemoShowtimes();
         setAllShowtimes(fb);
         if (!activeShowtimeId && fb[0]) setActiveShowtimeId(String(fb[0].id));
       }
@@ -71,7 +71,7 @@ export default function BookingPage() {
         setTakenSet(new Set((res.takenSeats || []).map((s) => s.seat_id)));
       } catch {
         if (!active) return;
-        const fb = buildFallbackSchedule('this').showtimes;
+        const fb = getDemoShowtimes();
         const found = fb.find((s) => String(s.id) === String(activeShowtimeId)) || fb[0];
         const hall = fallbackHalls.find((h) => h.id === found.hall_id) || fallbackHalls[0];
         setShowtime({
