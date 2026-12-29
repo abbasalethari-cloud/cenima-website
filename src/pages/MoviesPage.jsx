@@ -1,280 +1,283 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCinema } from '../context/CinemaContext';
-import { apiRequest } from '../services/api';
-import { buildFallbackSchedule, fallbackBranches } from '../data/fallbackData';
-import MovieCard from '../components/MovieCard';
+import { apiRequest, formatMoney } from '../services/api';
+import { buildFallbackSchedule } from '../data/fallbackData';
+
+const FALLBACK_POSTER = `${import.meta.env.BASE_URL || '/cenima-website/'}posters/fallback.svg`;
+
+const CATEGORIES = [
+  'Adventure',
+  'Action',
+  'Animation',
+  'Drama',
+  'Science Fiction',
+  'Thriller',
+  'History',
+  'Documentary',
+  'Fantasy',
+];
 
 export default function MoviesPage() {
-  const { lang, t, apiOnline } = useCinema();
+  const { isFavorite, toggleFavorite, apiOnline } = useCinema();
   const navigate = useNavigate();
 
   const [week, setWeek] = useState('this');
-  const [loading, setLoading] = useState(true);
-  const [scheduleData, setScheduleData] = useState({ schedule: null, days: [], showtimes: [] });
-  const [branches, setBranches] = useState(fallbackBranches);
-
+  const [scheduleData, setScheduleData] = useState({ days: [], showtimes: [] });
   const [selectedDate, setSelectedDate] = useState('');
-  const [branchFilter, setBranchFilter] = useState('');
-  const [genreFilter, setGenreFilter] = useState('');
-  const [languageFilter, setLanguageFilter] = useState('');
-  const [formatFilter, setFormatFilter] = useState('');
-  const [selectedShowtimeByMovie, setSelectedShowtimeByMovie] = useState({});
+  const [selectedGenres, setSelectedGenres] = useState([]);
+  const [selectedLangs, setSelectedLangs] = useState([]);
+  const [selectedFormat, setSelectedFormat] = useState('All');
 
   useEffect(() => {
     let active = true;
     async function load() {
-      setLoading(true);
       try {
-        const [brRes, schRes] = await Promise.all([
-          apiRequest('/branches'),
-          apiRequest(`/schedule?week=${week}${branchFilter ? `&branchId=${branchFilter}` : ''}`),
-        ]);
+        const res = await apiRequest(`/schedule?week=${week}`);
         if (!active) return;
-        setBranches(brRes.branches || fallbackBranches);
-        setScheduleData(schRes);
-        const firstNonEmpty = schRes.days?.find((d) => d.showtimeCount > 0)?.date || schRes.days?.[0]?.date || '';
-        setSelectedDate(firstNonEmpty);
+        setScheduleData(res);
+        const firstDay = res.days?.find((d) => d.showtimeCount > 0)?.date || '';
+        setSelectedDate(firstDay);
       } catch {
         if (!active) return;
         const fb = buildFallbackSchedule(week);
-        setBranches(fallbackBranches);
         setScheduleData(fb);
-        const firstNonEmpty = fb.days.find((d) => d.showtimeCount > 0)?.date || '';
-        setSelectedDate(firstNonEmpty);
-      } finally {
-        if (active) setLoading(false);
+        const firstDay = fb.days.find((d) => d.showtimeCount > 0)?.date || '';
+        setSelectedDate(firstDay);
       }
     }
     load();
     return () => {
       active = false;
     };
-  }, [week, branchFilter, apiOnline]);
+  }, [week, apiOnline]);
+
+  const toggleArr = (setter, val) => {
+    setter((prev) => (prev.includes(val) ? prev.filter((x) => x !== val) : [...prev, val]));
+  };
 
   const filteredShowtimes = useMemo(() => {
     return (scheduleData.showtimes || []).filter((s) => {
       if (selectedDate && s.show_date !== selectedDate) return false;
-      if (branchFilter && String(s.branch_id) !== String(branchFilter)) return false;
-      if (genreFilter && !(s.genres || []).includes(genreFilter)) return false;
-      if (languageFilter && s.language !== languageFilter) return false;
-      if (formatFilter && s.format !== formatFilter) return false;
+      if (selectedGenres.length > 0 && !selectedGenres.some((g) => (s.genres || []).includes(g))) {
+        return false;
+      }
+      if (selectedLangs.length > 0 && !selectedLangs.includes(s.language)) {
+        return false;
+      }
+      if (selectedFormat !== 'All' && s.format !== selectedFormat) {
+        return false;
+      }
       return true;
     });
-  }, [scheduleData.showtimes, selectedDate, branchFilter, genreFilter, languageFilter, formatFilter]);
+  }, [scheduleData.showtimes, selectedDate, selectedGenres, selectedLangs, selectedFormat]);
 
-  // Group filtered showtimes by movie
-  const groupedMovies = useMemo(() => {
-    const map = new Map();
-    for (const st of filteredShowtimes) {
-      if (!map.has(st.movie_id)) {
-        map.set(st.movie_id, {
-          movie: st,
-          showtimes: [],
-        });
-      }
-      map.get(st.movie_id).showtimes.push(st);
-    }
-    return Array.from(map.values());
-  }, [filteredShowtimes]);
-
-  const allGenres = useMemo(() => {
-    const set = new Set();
-    for (const s of scheduleData.showtimes || []) {
-      (s.genres || []).forEach((g) => set.add(g));
-    }
-    return Array.from(set);
-  }, [scheduleData.showtimes]);
-
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const featured = scheduleData.showtimes?.[0];
 
   return (
-    <main className="page-container">
-      <div className="section-header">
-        <div>
-          <h1 className="section-title">{t('برنامج السينما هذا الأسبوع', 'Weekly Cinema Program')}</h1>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: '0.95rem' }}>
-            {t(
-              'اختر اليوم والموعد المناسب لحجز مقاعدك بدقة.',
-              'Pick a day and showtime to reserve your seats.'
-            )}
-          </p>
-        </div>
+    <section className="movie-page" id="movie">
+      <div className="movie-layout">
+        <aside className="filter-sidebar">
+          <div className="filter-group">
+            <h3>Weekly Program</h3>
+            <label>
+              <input
+                type="radio"
+                name="week"
+                checked={week === 'this'}
+                onChange={() => setWeek('this')}
+              />{' '}
+              This Week
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="week"
+                checked={week === 'next'}
+                onChange={() => setWeek('next')}
+              />{' '}
+              Next Week
+            </label>
+          </div>
 
-        <div className="week-toggle" role="tablist" aria-label={t('اختيار الأسبوع', 'Week selection')}>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={week === 'this'}
-            className={`btn btn-sm ${week === 'this' ? 'btn-primary' : 'btn-ghost'}`}
-            onClick={() => setWeek('this')}
-          >
-            {t('هذا الأسبوع', 'This Week')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={week === 'next'}
-            className={`btn btn-sm ${week === 'next' ? 'btn-primary' : 'btn-ghost'}`}
-            onClick={() => setWeek('next')}
-          >
-            {t('الأسبوع القادم', 'Next Week')}
-          </button>
-        </div>
-      </div>
-
-      {/* Horizontal Scrollable Date Strip */}
-      <div className="date-strip" role="listbox" aria-label={t('أيام الأسبوع', 'Schedule days')}>
-        {(scheduleData.days || []).map((day) => {
-          const d = new Date(`${day.date}T12:00:00Z`);
-          const dayName =
-            day.date === todayStr
-              ? t('اليوم', 'Today')
-              : d.toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'en-US', { weekday: 'short', timeZone: 'UTC' });
-          const dayNum = d.toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'en-US', {
-            day: 'numeric',
-            month: 'short',
-            timeZone: 'UTC',
-          });
-          const isEmpty = day.showtimeCount === 0;
-          return (
-            <button
-              key={day.date}
-              type="button"
-              role="option"
-              aria-selected={selectedDate === day.date}
-              className={`date-chip ${selectedDate === day.date ? 'active' : ''} ${
-                isEmpty ? 'empty-day' : ''
-              }`}
-              onClick={() => setSelectedDate(day.date)}
-            >
-              <span className="date-chip-day">{dayName}</span>
-              <span className="date-chip-num">{dayNum}</span>
-              <span className="date-chip-count">
-                {isEmpty
-                  ? t('لا عروض', 'No shows')
-                  : `${day.showtimeCount} ${t('عروض', 'shows')}`}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Optional Filters */}
-      <div className="filters-bar">
-        <div>
-          <label className="form-label" htmlFor="filter-branch">
-            {t('الفرع', 'Branch')}
-          </label>
-          <select
-            id="filter-branch"
-            className="form-control"
-            value={branchFilter}
-            onChange={(e) => setBranchFilter(e.target.value)}
-          >
-            <option value="">{t('كل الفروع', 'All Branches')}</option>
-            {branches.map((b) => (
-              <option key={b.id} value={b.id}>
-                {lang === 'ar' ? b.name_ar : b.name_en}
-              </option>
+          <div className="filter-group">
+            <h3>Show Day</h3>
+            {(scheduleData.days || []).map((d) => (
+              <label key={d.date} style={{ opacity: d.showtimeCount === 0 ? 0.5 : 1 }}>
+                <input
+                  type="radio"
+                  name="showday"
+                  checked={selectedDate === d.date}
+                  onChange={() => setSelectedDate(d.date)}
+                />{' '}
+                {d.date} ({d.showtimeCount})
+              </label>
             ))}
-          </select>
-        </div>
+          </div>
 
-        <div>
-          <label className="form-label" htmlFor="filter-genre">
-            {t('النوع', 'Genre')}
-          </label>
-          <select
-            id="filter-genre"
-            className="form-control"
-            value={genreFilter}
-            onChange={(e) => setGenreFilter(e.target.value)}
-          >
-            <option value="">{t('كل الأنواع', 'All Genres')}</option>
-            {allGenres.map((g) => (
-              <option key={g} value={g}>
-                {g}
-              </option>
+          <div className="filter-group">
+            <h3>Categories</h3>
+            {CATEGORIES.map((cat) => (
+              <label key={cat}>
+                <input
+                  type="checkbox"
+                  checked={selectedGenres.includes(cat)}
+                  onChange={() => toggleArr(setSelectedGenres, cat)}
+                />{' '}
+                {cat}
+              </label>
             ))}
-          </select>
-        </div>
+          </div>
 
-        <div>
-          <label className="form-label" htmlFor="filter-lang">
-            {t('اللغة', 'Language')}
-          </label>
-          <select
-            id="filter-lang"
-            className="form-control"
-            value={languageFilter}
-            onChange={(e) => setLanguageFilter(e.target.value)}
-          >
-            <option value="">{t('كل اللغات', 'All Languages')}</option>
-            <option value="Arabic">Arabic</option>
-            <option value="English">English</option>
-          </select>
-        </div>
+          <div className="filter-group">
+            <h3>Language</h3>
+            {['English', 'Arabic'].map((lang) => (
+              <label key={lang}>
+                <input
+                  type="checkbox"
+                  checked={selectedLangs.includes(lang)}
+                  onChange={() => toggleArr(setSelectedLangs, lang)}
+                />{' '}
+                {lang}
+              </label>
+            ))}
+          </div>
 
-        <div>
-          <label className="form-label" htmlFor="filter-format">
-            {t('نوع العرض', 'Format')}
-          </label>
-          <select
-            id="filter-format"
-            className="form-control"
-            value={formatFilter}
-            onChange={(e) => setFormatFilter(e.target.value)}
-          >
-            <option value="">{t('كل الصيغ', 'All Formats')}</option>
-            <option value="2D">2D</option>
-            <option value="3D">3D</option>
-            <option value="IMAX">IMAX</option>
-          </select>
-        </div>
-      </div>
+          <div className="filter-group">
+            <h3>Format</h3>
+            {['All', '2D', '3D', 'IMAX'].map((fmt) => (
+              <label key={fmt}>
+                <input
+                  type="radio"
+                  name="format"
+                  checked={selectedFormat === fmt}
+                  onChange={() => setSelectedFormat(fmt)}
+                />{' '}
+                {fmt}
+              </label>
+            ))}
+          </div>
 
-      {loading ? (
-        <div className="booking-steps-card" role="status">
-          {t('جاري تحميل برنامج العروض...', 'Loading weekly schedule...')}
-        </div>
-      ) : groupedMovies.length === 0 ? (
-        <div className="booking-steps-card" role="status">
-          <p style={{ marginBottom: '12px' }}>
-            {t(
-              'لا توجد عروض متاحة في هذا اليوم أو وفق الفلاتر المختارة.',
-              'No showtimes available for this day or selected filters.'
-            )}
-          </p>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="apply-btn"
             onClick={() => {
-              setBranchFilter('');
-              setGenreFilter('');
-              setLanguageFilter('');
-              setFormatFilter('');
+              setSelectedGenres([]);
+              setSelectedLangs([]);
+              setSelectedFormat('All');
             }}
           >
-            {t('إعادة ضبط الفلاتر', 'Reset Filters')}
+            Reset Filters
           </button>
+        </aside>
+
+        <div className="movie-content">
+          <div
+            className="featured-banner"
+            style={{
+              backgroundImage: `url(${featured?.poster_url || `${import.meta.env.BASE_URL}posters/beyond-the-horizon.svg`})`,
+            }}
+          >
+            <span className="banner-badge">Published Weekly Showtime</span>
+
+            <div className="banner-info">
+              <h2>
+                {featured?.title_en || 'Beyond the Horizon'}
+              </h2>
+              <div className="banner-btns">
+                {featured && (
+                  <button
+                    type="button"
+                    className="btn-filled"
+                    style={{ border: 'none', cursor: 'pointer' }}
+                    onClick={() => navigate(`/book/${featured.id}`)}
+                  >
+                    Book {featured.display_time_local}
+                  </button>
+                )}
+                <Link
+                  to={`/movie-details?slug=${encodeURIComponent(featured?.movie_slug || 'beyond-the-horizon')}`}
+                  className="btn-outline"
+                >
+                  View Showtimes
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {filteredShowtimes.length === 0 ? (
+            <p className="empty-msg" style={{ display: 'block' }}>
+              No published showtimes on this day for the selected filters.
+            </p>
+          ) : (
+            <div className="movies-grid">
+              {filteredShowtimes.map((st) => {
+                const fav = isFavorite(st.movie_slug || st.slug);
+                return (
+                  <div className="m-card" key={st.id}>
+                    <button
+                      type="button"
+                      className={`fav-btn ${fav ? 'active' : ''}`}
+                      onClick={() =>
+                        toggleFavorite({
+                          slug: st.movie_slug || st.slug,
+                          title_en: st.title_en,
+                          title_ar: st.title_ar,
+                          poster_url: st.poster_url,
+                          duration_minutes: st.duration_minutes,
+                          age_rating: st.age_rating,
+                          genres: st.genres,
+                        })
+                      }
+                    >
+                      <i className={`bx ${fav ? 'bxs-heart' : 'bx-heart'}`}></i>
+                    </button>
+
+                    <img
+                      src={st.poster_url || FALLBACK_POSTER}
+                      alt={st.title_en}
+                      loading="lazy"
+                      style={{ cursor: 'pointer' }}
+                      onClick={() =>
+                        navigate(`/movie-details?slug=${encodeURIComponent(st.movie_slug || st.slug)}`)
+                      }
+                      onError={(e) => {
+                        e.currentTarget.src = FALLBACK_POSTER;
+                      }}
+                    />
+
+                    <h3
+                      style={{ cursor: 'pointer' }}
+                      onClick={() =>
+                        navigate(`/movie-details?slug=${encodeURIComponent(st.movie_slug || st.slug)}`)
+                      }
+                    >
+                      {st.title_en}
+                    </h3>
+
+                    <p>
+                      {st.show_date} • {st.display_time_local} ({st.format})
+                    </p>
+                    <p style={{ fontSize: '0.8rem' }}>{st.hall_name_en}</p>
+
+                    <div className="m-card-footer">
+                      <span className="m-price">{formatMoney(st.base_price_cents, st.currency)}</span>
+                      <button
+                        type="button"
+                        className="m-buy-btn"
+                        style={{ border: 'none', cursor: 'pointer' }}
+                        onClick={() => navigate(`/book/${st.id}`)}
+                      >
+                        Buy Tickets
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
-      ) : (
-        <div className="cards-grid">
-          {groupedMovies.map(({ movie, showtimes }) => (
-            <MovieCard
-              key={movie.movie_id}
-              movie={movie}
-              showtimes={showtimes}
-              selectedShowtimeId={selectedShowtimeByMovie[movie.movie_id] || showtimes[0]?.id}
-              onSelectShowtime={(id) =>
-                setSelectedShowtimeByMovie((prev) => ({ ...prev, [movie.movie_id]: id }))
-              }
-              onBookShowtime={(chosen) => navigate(`/book/${chosen.id}`)}
-            />
-          ))}
-        </div>
-      )}
-    </main>
+      </div>
+    </section>
   );
 }

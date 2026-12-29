@@ -4,114 +4,134 @@ import { useCinema } from '../context/CinemaContext';
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { lang, setLang, t, user, favorites, logout } = useCinema();
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatMessages, setChatMessages] = useState([
+    {
+      sender: 'bot',
+      text: 'Welcome to Cinema Ticket! Need help choosing a published showtime or booking seats?',
+    },
+  ]);
+  const [chatInput, setChatInput] = useState('');
+  const { favorites, user } = useCinema();
 
   const closeMenu = () => setMenuOpen(false);
-  const toggleLang = () => setLang(lang === 'ar' ? 'en' : 'ar');
+
+  const handleSendChat = (e) => {
+    e.preventDefault();
+    const trimmed = chatInput.trim();
+    if (!trimmed) return;
+    let reply = 'You can browse all published weekly movies and showtimes on the Movie page.';
+    if (trimmed.toLowerCase().includes('promo')) {
+      reply = 'Try test promo codes HORIZON20, MADA50 (mada cards), or VISA15 during checkout!';
+    }
+    setChatMessages((prev) => [
+      ...prev,
+      { sender: 'user', text: trimmed },
+      { sender: 'bot', text: reply },
+    ]);
+    setChatInput('');
+  };
 
   return (
     <>
-      <header className="site-header">
-        <div className="header-inner">
-          <Link to="/" className="brand-logo" onClick={closeMenu}>
-            <i className="bx bxs-film" aria-hidden="true"></i>
-            <span>{t('ريد فريم سينما', 'RedFrame Cinema')}</span>
+      <header>
+        <div className="heade-img">
+          <Link to="/" className="movie-icon" onClick={closeMenu}>
+            <i className="bx bxs-camera-movie"></i>
           </Link>
-
-          <nav className="desktop-nav" aria-label={t('التنقل الرئيسي', 'Main navigation')}>
-            <NavLink to="/" end className="nav-link">
-              {t('الرئيسية', 'Home')}
-            </NavLink>
-            <NavLink to="/movies" className="nav-link">
-              {t('برنامج الأسبوع', 'Weekly Schedule')}
-            </NavLink>
-            <NavLink to="/favorites" className="nav-link">
-              {t('المفضلة', 'Favorites')}
-              {favorites.length > 0 && <span className="badge-count">{favorites.length}</span>}
-            </NavLink>
-            <NavLink to="/my-booking" className="nav-link">
-              {t('حجوزاتي', 'My Bookings')}
-            </NavLink>
-            {user?.role === 'admin' && (
-              <NavLink to="/admin" className="nav-link">
-                {t('الإدارة', 'Admin')}
-              </NavLink>
-            )}
-          </nav>
-
-          <div className="header-actions">
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={toggleLang}
-              aria-label={t('تغيير اللغة إلى الإنجليزية', 'Switch language to Arabic')}
-            >
-              {lang === 'ar' ? 'EN' : 'AR'}
-            </button>
-
-            {user ? (
-              <button type="button" className="btn btn-secondary btn-sm" onClick={logout}>
-                <i className="bx bx-log-out" aria-hidden="true"></i>
-                <span>{t('خروج', 'Logout')}</span>
-              </button>
-            ) : (
-              <Link to="/auth" className="btn btn-primary btn-sm">
-                <i className="bx bx-user" aria-hidden="true"></i>
-                <span>{t('دخول', 'Sign In')}</span>
-              </Link>
-            )}
-
-            <button
-              type="button"
-              className="icon-btn mobile-menu-toggle"
-              aria-expanded={menuOpen}
-              aria-label={t('فتح القائمة', 'Toggle navigation menu')}
-              onClick={() => setMenuOpen((p) => !p)}
-            >
-              <i className={`bx ${menuOpen ? 'bx-x' : 'bx-menu'}`} style={{ fontSize: '1.5rem' }}></i>
-            </button>
-          </div>
         </div>
 
-        {menuOpen && (
-          <nav className="mobile-drawer" aria-label={t('قائمة الجوال', 'Mobile navigation')}>
-            <NavLink to="/" end className="nav-link" onClick={closeMenu}>
-              <i className="bx bx-home" aria-hidden="true"></i> {t('الرئيسية', 'Home')}
-            </NavLink>
-            <NavLink to="/movies" className="nav-link" onClick={closeMenu}>
-              <i className="bx bx-calendar-week" aria-hidden="true"></i> {t('برنامج السينما الأسبوعي', 'Weekly Schedule')}
-            </NavLink>
-            <NavLink to="/favorites" className="nav-link" onClick={closeMenu}>
-              <i className="bx bx-heart" aria-hidden="true"></i> {t('المفضلة', 'Favorites')} ({favorites.length})
-            </NavLink>
-            <NavLink to="/my-booking" className="nav-link" onClick={closeMenu}>
-              <i className="bx bx-receipt" aria-hidden="true"></i> {t('حجوزاتي', 'My Bookings')}
-            </NavLink>
-            <NavLink to="/admin" className="nav-link" onClick={closeMenu}>
-              <i className="bx bx-shield-quarter" aria-hidden="true"></i> {t('لوحة الإدارة', 'Admin Dashboard')}
-            </NavLink>
-          </nav>
-        )}
+        <ul className={`navigation ${menuOpen ? 'active' : ''}`}>
+          <NavLink to="/" end onClick={closeMenu}>
+            home
+          </NavLink>
+          <NavLink to="/movies" onClick={closeMenu}>
+            movie
+          </NavLink>
+          <NavLink to="/favorites" onClick={closeMenu}>
+            Favorite{favorites.length > 0 ? ` (${favorites.length})` : ''}
+          </NavLink>
+          <NavLink to="/movie-details" onClick={closeMenu}>
+            Movie Details
+          </NavLink>
+          <NavLink to="/my-booking" onClick={closeMenu}>
+            My booking
+          </NavLink>
+          <NavLink to="/seat-layout" onClick={closeMenu}>
+            Seat layout
+          </NavLink>
+          <NavLink to="/admin" onClick={closeMenu}>
+            {user?.role === 'admin' ? 'Admin' : 'Cinema Admin'}
+          </NavLink>
+        </ul>
+
+        <div className="head-btn">
+          <button
+            type="button"
+            className="nav-btn"
+            style={{ border: 'none', cursor: 'pointer' }}
+            onClick={() => setChatOpen(true)}
+          >
+            lets chat{' '}
+            <span>
+              <i className="bx bx-left-arrow-alt"></i>
+            </span>
+          </button>
+          <div
+            className={`bx ${menuOpen ? 'bx-x' : 'bx-menu-alt-right'}`}
+            id="menu-icon"
+            onClick={() => setMenuOpen((prev) => !prev)}
+          ></div>
+        </div>
       </header>
 
-      <nav className="mobile-bottom-nav" aria-label={t('شريط التنقل السفلي', 'Bottom mobile navigation')}>
-        <NavLink to="/" end className="bottom-nav-item">
-          <i className="bx bx-home-alt" aria-hidden="true"></i>
-          <span>{t('الرئيسية', 'Home')}</span>
-        </NavLink>
-        <NavLink to="/movies" className="bottom-nav-item">
-          <i className="bx bx-movie-play" aria-hidden="true"></i>
-          <span>{t('الأفلام', 'Movies')}</span>
-        </NavLink>
-        <NavLink to="/my-booking" className="bottom-nav-item">
-          <i className="bx bx-ticket" aria-hidden="true"></i>
-          <span>{t('حجوزاتي', 'Bookings')}</span>
-        </NavLink>
-        <NavLink to="/favorites" className="bottom-nav-item">
-          <i className="bx bx-heart" aria-hidden="true"></i>
-          <span>{t('المفضلة', 'Favorites')}</span>
-        </NavLink>
-      </nav>
+      {chatOpen && (
+        <div
+          className="booking-modal-overlay open"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setChatOpen(false);
+          }}
+        >
+          <div className="booking-modal" style={{ maxWidth: '420px' }}>
+            <button
+              type="button"
+              className="close-modal-btn"
+              onClick={() => setChatOpen(false)}
+            >
+              <i className="bx bx-x"></i>
+            </button>
+            <h3 style={{ marginBottom: '12px', color: '#fff' }}>Cinema Support Chat</h3>
+            <div style={{ maxHeight: '220px', overflowY: 'auto', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {chatMessages.map((msg, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: '10px',
+                    backgroundColor: msg.sender === 'user' ? 'var(--secoundry-color)' : '#262626',
+                    color: '#fff',
+                    alignSelf: msg.sender === 'user' ? 'flex-end' : 'flex-start',
+                    fontSize: '0.88rem',
+                  }}
+                >
+                  {msg.text}
+                </div>
+              ))}
+            </div>
+            <form onSubmit={handleSendChat} className="promo-row-inline">
+              <input
+                type="text"
+                placeholder="Ask about showtimes, halls, promo codes..."
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+              />
+              <button type="submit" className="confirm-book-btn">
+                Send
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </>
   );
 }

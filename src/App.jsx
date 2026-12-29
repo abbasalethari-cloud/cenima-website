@@ -14,20 +14,19 @@ export default function App() {
   return (
     <CinemaProvider>
       <HashRouter>
-        <div className="app-shell">
-          <Header />
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/movies" element={<MoviesPage />} />
-            <Route path="/favorites" element={<FavoritesPage />} />
-            <Route path="/movie-details" element={<MovieDetailsPage />} />
-            <Route path="/book/:showtimeId" element={<BookingPage />} />
-            <Route path="/my-booking" element={<MyBookingPage />} />
-            <Route path="/auth" element={<AuthPage />} />
-            <Route path="/admin" element={<AdminPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </div>
+        <Header />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/movies" element={<MoviesPage />} />
+          <Route path="/favorites" element={<FavoritesPage />} />
+          <Route path="/movie-details" element={<MovieDetailsPage />} />
+          <Route path="/seat-layout" element={<BookingPage />} />
+          <Route path="/book/:showtimeId" element={<BookingPage />} />
+          <Route path="/my-booking" element={<MyBookingPage />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </HashRouter>
     </CinemaProvider>
   );

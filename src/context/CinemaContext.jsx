@@ -25,7 +25,7 @@ const isValidDemoBooking = (item) =>
   item && typeof item === 'object' && typeof item.booking_ref === 'string' && Array.isArray(item.seats);
 
 export function CinemaProvider({ children }) {
-  const [lang, setLang] = useState(() => localStorage.getItem('cinema_lang') || 'ar');
+  const [lang, setLang] = useState(() => localStorage.getItem('cinema_lang') || 'en');
   const [apiOnline, setApiOnline] = useState(false);
   const [user, setUser] = useState(null);
   const [favorites, setFavorites] = useState(() => readSafeArray('favMoviesV2', isValidFav));
