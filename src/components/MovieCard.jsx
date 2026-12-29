@@ -1,50 +1,113 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useCinema } from '../context/CinemaContext';
+import { formatMoney } from '../services/api';
 
-export default function MovieCard({ movie, onBook }) {
-  const navigate = useNavigate();
-  const { isFavorite, toggleFavorite } = useCinema();
-  const favActive = isFavorite(movie.title);
+const FALLBACK_POSTER = `${import.meta.env.BASE_URL || '/cenima-website/'}posters/fallback.svg`;
 
-  const openDetails = () => {
-    navigate(`/movie-details?movie=${encodeURIComponent(movie.title)}`);
-  };
+export default function MovieCard({
+  movie,
+  showtimes = [],
+  selectedShowtimeId,
+  onSelectShowtime,
+  onBookShowtime,
+}) {
+  const { lang, t, isFavorite, toggleFavorite } = useCinema();
+  const fav = isFavorite(movie.slug);
+  const title = lang === 'ar' ? movie.title_ar : movie.title_en;
+
+  const minPriceCents =
+    showtimes.length > 0
+      ? Math.min(...showtimes.map((s) => s.base_price_cents))
+      : null;
+  const currency = showtimes[0]?.currency || 'SAR';
+
+  const activeShowtime =
+    showtimes.find((s) => s.id === selectedShowtimeId) || showtimes[0] || null;
 
   return (
-    <div className="m-card">
-      <button
-        type="button"
-        className={`fav-btn ${favActive ? 'active' : ''}`}
-        onClick={() => toggleFavorite(movie)}
-        aria-label={favActive ? 'Remove from favorites' : 'Add to favorites'}
-      >
-        <i className={`bx ${favActive ? 'bxs-heart' : 'bx-heart'}`}></i>
-      </button>
-
-      <img
-        src={movie.img}
-        alt={movie.title}
-        style={{ cursor: 'pointer' }}
-        onClick={openDetails}
-      />
-
-      <h3 style={{ cursor: 'pointer' }} onClick={openDetails}>
-        {movie.title}
-      </h3>
-
-      <p>{movie.screen}</p>
-
-      <div className="m-card-footer">
-        <span className="m-price">{movie.price}</span>
+    <article className="movie-card">
+      <div className="movie-card-media">
         <button
           type="button"
-          className="m-buy-btn"
-          style={{ border: 'none', cursor: 'pointer' }}
-          onClick={() => onBook(movie)}
+          className={`fav-floating-btn ${fav ? 'active' : ''}`}
+          onClick={() => toggleFavorite(movie)}
+          aria-label={fav ? t('إزالة من المفضلة', 'Remove from favorites') : t('إضافة إلى المفضلة', 'Add to favorites')}
         >
-          Buy Tickets
+          <i className={`bx ${fav ? 'bxs-heart' : 'bx-heart'}`} aria-hidden="true"></i>
         </button>
+
+        <Link to={`/movie-details?slug=${encodeURIComponent(movie.slug)}`}>
+          <img
+            src={movie.poster_url || FALLBACK_POSTER}
+            alt={title}
+            loading="lazy"
+            width="400"
+            height="600"
+            onError={(e) => {
+              e.currentTarget.src = FALLBACK_POSTER;
+            }}
+          />
+        </Link>
       </div>
-    </div>
+
+      <div className="movie-card-body">
+        <Link to={`/movie-details?slug=${encodeURIComponent(movie.slug)}`}>
+          <h3 className="movie-card-title">{title}</h3>
+        </Link>
+
+        <div className="movie-card-meta">
+          <span>{(movie.genres || []).join(' • ')}</span>
+          <span>• {movie.duration_minutes} {t('دقيقة', 'min')}</span>
+          <span>• {movie.age_rating}</span>
+        </div>
+
+        {showtimes.length > 0 && (
+          <div className="showtime-pills" role="group" aria-label={t('مواعيد العرض', 'Showtimes')}>
+            {showtimes.map((st) => (
+              <button
+                key={st.id}
+                type="button"
+                className={`showtime-pill ${activeShowtime?.id === st.id ? 'selected' : ''}`}
+                onClick={() => onSelectShowtime(st.id)}
+              >
+                <span>{st.display_time_local}</span>
+                <small style={{ color: 'var(--color-text-muted)', fontSize: '0.7rem' }}>
+                  {st.format} • {lang === 'ar' ? st.hall_name_ar : st.hall_name_en}
+                </small>
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="movie-card-footer">
+          <div>
+            {minPriceCents !== null ? (
+              <span className="price-label">
+                {t('يبدأ من', 'From')} {formatMoney(minPriceCents, currency)}
+              </span>
+            ) : (
+              <span className="price-label">{t('غير مجدول', 'Not scheduled')}</span>
+            )}
+          </div>
+
+          {activeShowtime ? (
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => onBookShowtime(activeShowtime)}
+            >
+              {t('احجز الآن', 'Book Now')}
+            </button>
+          ) : (
+            <Link
+              to={`/movie-details?slug=${encodeURIComponent(movie.slug)}`}
+              className="btn btn-secondary btn-sm"
+            >
+              {t('اختر موعدًا', 'Choose Time')}
+            </Link>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }

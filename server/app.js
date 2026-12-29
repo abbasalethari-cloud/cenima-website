@@ -1,0 +1,72 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import { config } from './config.js';
+import { createAuthMiddleware, verifyCsrf } from './security.js';
+import { createPublicRouter } from './routes/public.js';
+import { createBookingsRouter } from './routes/bookings.js';
+import { createAdminRouter } from './routes/admin.js';
+
+export function createApp(db) {
+  const app = express();
+  const auth = createAuthMiddleware(db);
+
+  app.disable('x-powered-by');
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          frameAncestors: ["'none'"],
+        },
+      },
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    })
+  );
+
+  app.use((_req, res, next) => {
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
+
+  app.use(
+    cors({
+      origin(origin, callback) {
+        if (!origin || config.allowedOrigins.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(new Error('Origin not allowed by CORS'));
+      },
+      credentials: true,
+    })
+  );
+
+  app.use(cookieParser());
+
+  // Webhook uses raw text/json body for HMAC signature verification
+  app.use('/api/webhooks/payment', express.text({ type: 'application/json', limit: '256kb' }));
+  app.use(express.json({ limit: '512kb' }));
+
+  app.use((req, res, next) => {
+    if (req.path === '/api/webhooks/payment') return next();
+    return verifyCsrf(req, res, next);
+  });
+
+  app.use('/uploads', express.static(config.uploadsDir));
+  app.use('/api', createPublicRouter(db, auth));
+  app.use('/api', createBookingsRouter(db, auth));
+  app.use('/api/admin', createAdminRouter(db, auth));
+
+  app.use((err, _req, res, _next) => {
+    const status = err.status || 500;
+    const message = status >= 500 ? 'Internal server error' : err.message;
+    if (status >= 500) {
+      console.error('[ServerError]', err.message);
+    }
+    res.status(status).json({ error: message });
+  });
+
+  return app;
+}

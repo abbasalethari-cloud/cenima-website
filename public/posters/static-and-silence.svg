@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111318"/>
+      <stop offset="55%" stop-color="#18181b"/>
+      <stop offset="100%" stop-color="#A9121D" stop-opacity="0.85"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="45%">
+      <stop offset="0%" stop-color="#A9121D" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#111318" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <rect width="600" height="900" fill="url(#glow)"/>
+  <circle cx="300" cy="340" r="165" fill="none" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="300" cy="340" r="120" fill="#A9121D" fill-opacity="0.22" stroke="#94a3b8" stroke-opacity="0.6" stroke-width="1.5"/>
+  <polygon points="300,200 390,340 300,480 210,340" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="2"/>
+  <line x1="60" y1="640" x2="540" y2="640" stroke="#94a3b8" stroke-opacity="0.4" stroke-width="1.5"/>
+  <text x="300" y="100" text-anchor="middle" fill="#94a3b8" font-family="Montserrat, sans-serif" font-size="20" font-weight="700" letter-spacing="5">DOCUMENTARY</text>
+  <text x="300" y="715" text-anchor="middle" fill="#ffffff" font-family="Montserrat, sans-serif" font-size="32" font-weight="800" letter-spacing="2">STATIC &amp; SILENCE</text>
+  <text x="300" y="765" text-anchor="middle" fill="#e5e7eb" font-family="Tahoma, sans-serif" font-size="26" font-weight="600">سكون التردد</text>
+  <text x="300" y="835" text-anchor="middle" fill="#9ca3af" font-family="Montserrat, sans-serif" font-size="15" letter-spacing="3">ORIGINAL CINEMA EDITION</text>
+</svg>

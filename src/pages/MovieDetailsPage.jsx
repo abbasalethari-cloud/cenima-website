@@ -1,168 +1,174 @@
-import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { moviesDatabase } from '../data/movies';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useCinema } from '../context/CinemaContext';
-import BookingModal from '../components/BookingModal';
-import TrailerModal from '../components/TrailerModal';
+import { apiRequest, formatMoney } from '../services/api';
+import { buildFallbackSchedule, fallbackMovies } from '../data/fallbackData';
+
+const FALLBACK_POSTER = `${import.meta.env.BASE_URL || '/cenima-website/'}posters/fallback.svg`;
 
 export default function MovieDetailsPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { isFavorite, toggleFavorite } = useCinema();
+  const [searchParams] = useSearchParams();
+  const slugParam = searchParams.get('slug') || 'beyond-the-horizon';
+  const { lang, t, isFavorite, toggleFavorite } = useCinema();
+  const navigate = useNavigate();
 
-  const requestedTitle = searchParams.get('movie');
-  const initialIndex = (() => {
-    if (requestedTitle) {
-      const idx = moviesDatabase.findIndex(
-        (m) => m.title.toLowerCase() === requestedTitle.toLowerCase()
-      );
-      if (idx > -1) return idx;
-    }
-    return 0;
-  })();
-
-  const [selectedIndex, setSelectedIndex] = useState(initialIndex);
-  const [showBooking, setShowBooking] = useState(false);
-  const [showTrailer, setShowTrailer] = useState(false);
+  const [movies, setMovies] = useState(fallbackMovies);
+  const [showtimes, setShowtimes] = useState([]);
 
   useEffect(() => {
-    if (requestedTitle) {
-      const idx = moviesDatabase.findIndex(
-        (m) => m.title.toLowerCase() === requestedTitle.toLowerCase()
-      );
-      if (idx > -1) setSelectedIndex(idx);
+    let active = true;
+    async function load() {
+      try {
+        const [mRes, sThis, sNext] = await Promise.all([
+          apiRequest('/movies'),
+          apiRequest('/schedule?week=this'),
+          apiRequest('/schedule?week=next'),
+        ]);
+        if (!active) return;
+        setMovies(mRes.movies || fallbackMovies);
+        setShowtimes([...(sThis.showtimes || []), ...(sNext.showtimes || [])]);
+      } catch {
+        if (!active) return;
+        setMovies(fallbackMovies);
+        setShowtimes([
+          ...buildFallbackSchedule('this').showtimes,
+          ...buildFallbackSchedule('next').showtimes,
+        ]);
+      }
     }
-  }, [requestedTitle]);
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const activeMovie = moviesDatabase[selectedIndex];
-  const favActive = isFavorite(activeMovie.title);
+  const movie = useMemo(() => {
+    return movies.find((m) => m.slug === slugParam) || movies[0];
+  }, [movies, slugParam]);
 
-  const handleSelectChange = (e) => {
-    const idx = Number(e.target.value);
-    setSelectedIndex(idx);
-    setSearchParams({ movie: moviesDatabase[idx].title });
-  };
+  const movieShowtimesByDay = useMemo(() => {
+    if (!movie) return [];
+    const list = showtimes.filter((s) => s.movie_id === movie.id || s.slug === movie.slug);
+    const map = new Map();
+    for (const st of list) {
+      if (!map.has(st.show_date)) map.set(st.show_date, []);
+      map.get(st.show_date).push(st);
+    }
+    return Array.from(map.entries());
+  }, [movie, showtimes]);
+
+  if (!movie) return null;
+
+  const title = lang === 'ar' ? movie.title_ar : movie.title_en;
+  const desc = lang === 'ar' ? movie.description_ar : movie.description_en;
+  const fav = isFavorite(movie.slug);
 
   return (
-    <>
-      <section className="details-page">
-        <div className="movie-switcher-bar">
-          <span>
-            <i className="bx bx-movie-play"></i> Select a Movie to View Full
-            Details:
-          </span>
-          <select
-            className="details-movie-select"
-            value={selectedIndex}
-            onChange={handleSelectChange}
-          >
-            {moviesDatabase.map((m, idx) => (
-              <option key={m.id} value={idx}>
-                {m.title} ({m.price})
-              </option>
-            ))}
-          </select>
+    <main className="page-container">
+      <div className="hero-card">
+        <div className="hero-poster-wrap">
+          <img
+            src={movie.poster_url || FALLBACK_POSTER}
+            alt={title}
+            width="400"
+            height="600"
+            onError={(e) => {
+              e.currentTarget.src = FALLBACK_POSTER;
+            }}
+          />
         </div>
 
-        <div
-          className="details-hero-card"
-          style={{ backgroundImage: `url('${activeMovie.img}')` }}
-        >
-          <div className="details-hero-inner">
-            <img
-              src={activeMovie.img}
-              alt={activeMovie.title}
-              className="details-poster"
-            />
+        <div className="hero-content">
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+            <span className="pill-tag">{movie.age_rating}</span>
+            <span className="pill-tag">{movie.language}</span>
+            <span className="pill-tag">
+              {t('الترجمة:', 'Subtitles:')} {movie.subtitle_language}
+            </span>
+          </div>
 
-            <div className="details-info-col">
-              <div className="details-badges">
-                <span className="badge-gold">{activeMovie.age}</span>
-                <span className="badge-outline">{activeMovie.screen}</span>
-                <span className="badge-outline">{activeMovie.duration}</span>
-                <span className="badge-outline">{activeMovie.year}</span>
-                <span className="badge-rating">
-                  <i className="bx bxs-star"></i> {activeMovie.rating} / 10
-                </span>
-              </div>
+          <h1 className="hero-title">{title}</h1>
+          <p className="hero-desc">{desc}</p>
 
-              <h1>{activeMovie.title}</h1>
+          <div className="hero-meta-row">
+            <span>
+              <i className="bx bx-time-five" aria-hidden="true"></i> {movie.duration_minutes}{' '}
+              {t('دقيقة', 'min')}
+            </span>
+            <span>• {(movie.genres || []).join(' • ')}</span>
+          </div>
 
-              <div className="details-genres">
-                {activeMovie.genres.map((g) => (
-                  <span key={g} className="genre-chip">
-                    {g}
-                  </span>
-                ))}
-              </div>
+          {movie.cast_note && (
+            <p style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)' }}>
+              {movie.cast_note}
+            </p>
+          )}
 
-              <p className="details-story">{activeMovie.story}</p>
-
-              <div className="details-meta-grid">
-                <div className="meta-item">
-                  <span>Director</span>
-                  <strong>{activeMovie.director}</strong>
-                </div>
-                <div className="meta-item">
-                  <span>Language</span>
-                  <strong>{activeMovie.language}</strong>
-                </div>
-                <div className="meta-item">
-                  <span>Ticket Price</span>
-                  <strong style={{ color: 'var(--secoundry-color)' }}>
-                    {activeMovie.price} / Seat
-                  </strong>
-                </div>
-                <div className="meta-item" style={{ gridColumn: '1 / -1' }}>
-                  <span>Cast</span>
-                  <strong>{activeMovie.cast}</strong>
-                </div>
-              </div>
-
-              <div className="details-actions">
-                <button
-                  type="button"
-                  className="details-book-btn"
-                  onClick={() => setShowBooking(true)}
-                >
-                  <i className="bx bxs-coupon"></i> Book Tickets (
-                  {activeMovie.price})
-                </button>
-                <button
-                  type="button"
-                  className="details-trailer-btn"
-                  onClick={() => setShowTrailer(true)}
-                >
-                  <i className="bx bx-play-circle"></i> Watch Trailer
-                </button>
-                <button
-                  type="button"
-                  className={`details-fav-btn ${favActive ? 'active' : ''}`}
-                  onClick={() => toggleFavorite(activeMovie)}
-                  aria-label="Toggle favorite"
-                >
-                  <i className={`bx ${favActive ? 'bxs-heart' : 'bx-heart'}`}></i>
-                </button>
-              </div>
-            </div>
+          <div className="hero-actions">
+            <button
+              type="button"
+              className={`btn ${fav ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => toggleFavorite(movie)}
+            >
+              <i className={`bx ${fav ? 'bxs-heart' : 'bx-heart'}`} aria-hidden="true"></i>
+              {fav ? t('في المفضلة', 'In Favorites') : t('إضافة للمفضلة', 'Add to Favorites')}
+            </button>
+            <Link to="/movies" className="btn btn-ghost">
+              {t('العودة للبرنامج الأسبوعي', 'Back to Weekly Schedule')}
+            </Link>
           </div>
         </div>
+      </div>
+
+      <section className="booking-steps-card" aria-labelledby="movie-times-heading">
+        <h2 id="movie-times-heading" className="section-title" style={{ marginBottom: '14px' }}>
+          {t('مواعيد العرض المتاحة خلال الأسبوع', 'Available Showtimes This Week')}
+        </h2>
+
+        {movieShowtimesByDay.length === 0 ? (
+          <p style={{ color: 'var(--color-text-muted)' }}>
+            {t(
+              'لا توجد عروض مجدولة لهذا الفيلم حاليًا.',
+              'No showtimes currently scheduled for this movie.'
+            )}
+          </p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {movieShowtimesByDay.map(([dateStr, list]) => (
+              <div
+                key={dateStr}
+                style={{
+                  padding: '12px',
+                  borderRadius: 'var(--radius-sm)',
+                  backgroundColor: 'var(--color-bg)',
+                  border: '1px solid var(--color-border)',
+                }}
+              >
+                <h3 style={{ fontSize: '1rem', marginBottom: '10px' }}>
+                  <i className="bx bx-calendar" aria-hidden="true"></i> {dateStr}
+                </h3>
+                <div className="showtime-pills">
+                  {list.map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      className="showtime-pill"
+                      onClick={() => navigate(`/book/${st.id}`)}
+                    >
+                      <span>{st.display_time_local} ({st.format})</span>
+                      <small style={{ color: 'var(--color-text-muted)' }}>
+                        {lang === 'ar' ? st.branch_name_ar : st.branch_name_en} •{' '}
+                        {lang === 'ar' ? st.hall_name_ar : st.hall_name_en} •{' '}
+                        {formatMoney(st.base_price_cents, st.currency)}
+                      </small>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
-
-      {showTrailer && (
-        <TrailerModal
-          movie={activeMovie}
-          onClose={() => setShowTrailer(false)}
-          onBook={() => setShowBooking(true)}
-        />
-      )}
-
-      {showBooking && (
-        <BookingModal
-          movie={activeMovie}
-          onClose={() => setShowBooking(false)}
-          redirectOnConfirm={true}
-        />
-      )}
-    </>
+    </main>
   );
 }

@@ -26,7 +26,7 @@ export default class ErrorBoundary extends Component {
             textAlign: 'center',
           }}
         >
-          <h2 style={{ marginBottom: '12px', color: '#fd6500' }}>
+          <h2 style={{ marginBottom: '12px', color: '#D9232E' }}>
             Something went wrong
           </h2>
           <p style={{ marginBottom: '20px', color: '#b4b4b4' }}>

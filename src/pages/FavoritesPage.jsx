@@ -1,83 +1,78 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useCinema } from '../context/CinemaContext';
-import { moviesDatabase } from '../data/movies';
-import BookingModal from '../components/BookingModal';
+
+const FALLBACK_POSTER = `${import.meta.env.BASE_URL || '/cenima-website/'}posters/fallback.svg`;
 
 export default function FavoritesPage() {
-  const { favorites, removeFavorite } = useCinema();
-  const navigate = useNavigate();
-  const [bookingMovie, setBookingMovie] = useState(null);
-
-  const openMovieDetails = (title) => {
-    navigate(`/movie-details?movie=${encodeURIComponent(title)}`);
-  };
-
-  const handleBookFromFav = (fav) => {
-    const fullMovie = moviesDatabase.find((m) => m.title === fav.title) || {
-      ...fav,
-      priceNum: parseFloat(fav.price) || 15,
-    };
-    setBookingMovie(fullMovie);
-  };
+  const { lang, t, favorites, toggleFavorite } = useCinema();
 
   return (
-    <>
-      <section className="favorite-page" id="favorite">
-        <h2 className="fav-title">My Favorite Movies</h2>
+    <main className="page-container">
+      <div className="section-header">
+        <h1 className="section-title">{t('أفلامي المفضلة', 'My Favorite Movies')}</h1>
+        <Link to="/movies" className="btn btn-secondary btn-sm">
+          {t('تصفح برنامج الأسبوع', 'Browse Weekly Schedule')}
+        </Link>
+      </div>
 
-        {favorites.length === 0 ? (
-          <p className="empty-msg" style={{ display: 'block' }}>
-            No favorite movies added yet.
+      {favorites.length === 0 ? (
+        <div className="booking-steps-card">
+          <p style={{ color: 'var(--color-text-muted)', marginBottom: '12px' }}>
+            {t('لم تقم بإضافة أي أفلام إلى المفضلة بعد.', 'No favorite movies added yet.')}
           </p>
-        ) : (
-          <div className="movies-grid" id="favorite-grid">
-            {favorites.map((movie) => (
-              <div className="m-card" key={movie.title}>
-                <button
-                  type="button"
-                  className="fav-btn active"
-                  onClick={() => removeFavorite(movie.title)}
-                  aria-label="Remove from favorites"
-                >
-                  <i className="bx bxs-heart"></i>
-                </button>
-                <img
-                  src={movie.img}
-                  alt={movie.title}
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => openMovieDetails(movie.title)}
-                />
-                <h3
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => openMovieDetails(movie.title)}
-                >
-                  {movie.title}
-                </h3>
-                <p>{movie.screen}</p>
-                <div className="m-card-footer">
-                  <span className="m-price">{movie.price}</span>
+          <Link to="/movies" className="btn btn-primary btn-sm">
+            {t('استكشف الأفلام', 'Explore Movies')}
+          </Link>
+        </div>
+      ) : (
+        <div className="cards-grid">
+          {favorites.map((movie) => {
+            const title = lang === 'ar' ? movie.title_ar : movie.title_en;
+            return (
+              <article className="movie-card" key={movie.slug}>
+                <div className="movie-card-media">
                   <button
                     type="button"
-                    className="m-buy-btn"
-                    style={{ border: 'none', cursor: 'pointer' }}
-                    onClick={() => handleBookFromFav(movie)}
+                    className="fav-floating-btn active"
+                    onClick={() => toggleFavorite(movie)}
+                    aria-label={t('إزالة من المفضلة', 'Remove from favorites')}
                   >
-                    Buy Tickets
+                    <i className="bx bxs-heart" aria-hidden="true"></i>
                   </button>
+                  <Link to={`/movie-details?slug=${encodeURIComponent(movie.slug)}`}>
+                    <img
+                      src={movie.poster_url || FALLBACK_POSTER}
+                      alt={title}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.src = FALLBACK_POSTER;
+                      }}
+                    />
+                  </Link>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {bookingMovie && (
-        <BookingModal
-          movie={bookingMovie}
-          onClose={() => setBookingMovie(null)}
-        />
+                <div className="movie-card-body">
+                  <h3 className="movie-card-title">{title}</h3>
+                  <div className="movie-card-meta">
+                    <span>{(movie.genres || []).join(' • ')}</span>
+                    {movie.duration_minutes && (
+                      <span>• {movie.duration_minutes} {t('دقيقة', 'min')}</span>
+                    )}
+                  </div>
+                  <div className="movie-card-footer">
+                    <Link
+                      to={`/movie-details?slug=${encodeURIComponent(movie.slug)}`}
+                      className="btn btn-primary btn-sm"
+                      style={{ width: '100%' }}
+                    >
+                      {t('اختر موعدًا', 'Choose Showtime')}
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       )}
-    </>
+    </main>
   );
 }
