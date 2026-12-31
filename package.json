@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "server": "node server/index.js",
+    "start:offline": "node scripts/start-offline.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
@@ -14,6 +15,7 @@
   "dependencies": {
     "@stripe/react-stripe-js": "^8.0.1",
     "@stripe/stripe-js": "^10.5.1",
+    "boxicons": "^2.1.4",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "express": "^5.3.0",

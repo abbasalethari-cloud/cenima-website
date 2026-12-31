@@ -120,6 +120,7 @@ export function createBookingsRouter(db, auth) {
     }
 
     const bookingRef = `BK-${generateOpaqueToken(5).toUpperCase()}`;
+    const barcodeCode = `TKT-${generateOpaqueToken(6).toUpperCase()}`;
     const accessToken = generateOpaqueToken(20);
     const accessTokenHash = sha256(accessToken);
     const expiresAtUtc = new Date(Date.now() + config.seatLockTtlSeconds * 1000).toISOString();
@@ -130,8 +131,8 @@ export function createBookingsRouter(db, auth) {
         INSERT INTO bookings (
           booking_ref, access_token_hash, user_id, showtime_id, status, payment_status,
           ticket_count, subtotal_cents, discount_cents, tax_cents, total_cents, currency,
-          promo_code_id, idempotency_key, expires_at_utc
-        ) VALUES (?, ?, ?, ?, 'pending', 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          promo_code_id, idempotency_key, barcode_code, ticket_status, expires_at_utc
+        ) VALUES (?, ?, ?, ?, 'pending', 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'valid', ?)
       `);
 
       const bookingId = insertBooking.run(
@@ -147,6 +148,7 @@ export function createBookingsRouter(db, auth) {
         pricing.currency,
         pricing.promo?.id || null,
         idempotencyKey,
+        barcodeCode,
         expiresAtUtc
       ).lastInsertRowid;
 
@@ -161,7 +163,7 @@ export function createBookingsRouter(db, auth) {
 
       db.exec('COMMIT');
 
-      const created = db.prepare('SELECT id, booking_ref, showtime_id, status, payment_status, ticket_count, subtotal_cents, discount_cents, tax_cents, total_cents, currency, expires_at_utc, created_at FROM bookings WHERE id = ?').get(bookingId);
+      const created = db.prepare('SELECT id, booking_ref, barcode_code, ticket_status, showtime_id, status, payment_status, ticket_count, subtotal_cents, discount_cents, tax_cents, total_cents, currency, expires_at_utc, created_at FROM bookings WHERE id = ?').get(bookingId);
       res.status(201).json({
         booking: created,
         accessToken,
@@ -696,8 +698,8 @@ export function finalizePaymentOutcome(
       ).run(cardBrand, issuerBank, last4, attempt.id);
 
       db.prepare(
-        `UPDATE bookings SET status = 'confirmed', payment_status = 'paid' WHERE id = ? AND status = 'pending'`
-      ).run(booking.id);
+        `UPDATE bookings SET status = 'confirmed', payment_status = 'paid', barcode_code = COALESCE(barcode_code, ?), ticket_status = 'valid' WHERE id = ? AND status = 'pending'`
+      ).run(`TKT-${generateOpaqueToken(6).toUpperCase()}`, booking.id);
 
       db.prepare(
         `UPDATE booking_seats SET status = 'confirmed' WHERE booking_id = ? AND status = 'locked'`

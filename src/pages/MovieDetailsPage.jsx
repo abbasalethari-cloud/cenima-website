@@ -1,21 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useCinema } from '../context/CinemaContext';
 import { apiRequest, formatMoney, resolvePosterUrl, handlePosterError } from '../services/api';
-import { buildFallbackSchedule, getDemoMovies } from '../data/fallbackData';
 
 export default function MovieDetailsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const slugParam = searchParams.get('slug') || 'beyond-the-horizon';
-  const { isFavorite, toggleFavorite } = useCinema();
+  const slugParam = searchParams.get('slug') || '';
+  const { isFavorite, toggleFavorite, apiOnline } = useCinema();
   const navigate = useNavigate();
 
-  const [movies, setMovies] = useState(() => getDemoMovies());
+  const [movies, setMovies] = useState([]);
   const [showtimes, setShowtimes] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     async function load() {
+      setLoading(true);
       try {
         const [mRes, sThis, sNext] = await Promise.all([
           apiRequest('/movies'),
@@ -23,24 +24,24 @@ export default function MovieDetailsPage() {
           apiRequest('/schedule?week=next'),
         ]);
         if (!active) return;
-        setMovies(mRes.movies || getDemoMovies());
+        setMovies(mRes.movies || []);
         setShowtimes([...(sThis.showtimes || []), ...(sNext.showtimes || [])]);
       } catch {
         if (!active) return;
-        setMovies(getDemoMovies());
-        setShowtimes([
-          ...buildFallbackSchedule('this').showtimes,
-          ...buildFallbackSchedule('next').showtimes,
-        ]);
+        setMovies([]);
+        setShowtimes([]);
+      } finally {
+        if (active) setLoading(false);
       }
     }
     load();
     return () => {
       active = false;
     };
-  }, []);
+  }, [apiOnline]);
 
   const activeMovie = useMemo(() => {
+    if (movies.length === 0) return null;
     return movies.find((m) => m.slug === slugParam) || movies[0];
   }, [movies, slugParam]);
 
@@ -49,7 +50,28 @@ export default function MovieDetailsPage() {
     return showtimes.filter((s) => s.movie_id === activeMovie.id || s.movie_slug === activeMovie.slug);
   }, [activeMovie, showtimes]);
 
-  if (!activeMovie) return null;
+  if (loading) {
+    return (
+      <section className="details-page">
+        <p className="empty-msg" style={{ display: 'block' }}>Loading movie details...</p>
+      </section>
+    );
+  }
+
+  if (!activeMovie) {
+    return (
+      <section className="details-page">
+        <div className="empty-state-card">
+          <i className="bx bx-movie-play"></i>
+          <h3>لا توجد أفلام معروضة حالياً</h3>
+          <p>No movies available yet. Once an Admin adds movies, their details and showtimes will appear here.</p>
+          <Link to="/movies" className="confirm-book-btn" style={{ display: 'inline-block', marginTop: '12px' }}>
+            Back to Movies
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   const isFav = isFavorite(activeMovie.slug);
 

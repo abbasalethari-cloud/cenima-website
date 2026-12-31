@@ -112,7 +112,16 @@ export default function MyBookingPage() {
                 <div className="ticket-details">
                   <span className="ticket-badge">
                     {ticket.hall_name_en} • {ticket.status.toUpperCase()}
-                  </span>
+                  </span>{' '}
+                  {ticket.status === 'confirmed' && (
+                    <span
+                      className={`role-chip ${
+                        ticket.ticket_status === 'used' ? 'role-admin' : 'ticket-valid-chip'
+                      }`}
+                    >
+                      {ticket.ticket_status === 'used' ? 'USED' : 'VALID'}
+                    </span>
+                  )}
                   <h3>{ticket.title_en}</h3>
                   <div className="ticket-meta">
                     <span>
@@ -138,8 +147,11 @@ export default function MyBookingPage() {
 
               <div className="ticket-right">
                 <div className="ticket-barcode-box">
-                  <BarcodeSVG code={ticket.booking_ref} />
+                  <BarcodeSVG code={ticket.barcode_code || ticket.booking_ref} />
                 </div>
+                <small style={{ color: 'var(--para-color)', fontFamily: 'monospace' }}>
+                  Ref: {ticket.booking_ref}
+                </small>
                 <span className="ticket-price-tag">
                   Total Paid: {formatMoney(ticket.total_cents, ticket.currency)}
                 </span>

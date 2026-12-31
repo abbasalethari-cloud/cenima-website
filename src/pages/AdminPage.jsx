@@ -70,6 +70,20 @@ export default function AdminPage() {
   const [editingShowtimeId, setEditingShowtimeId] = useState(null);
   const [editShowtimePrice, setEditShowtimePrice] = useState('');
 
+  // Vouchers management state
+  const [voucherForm, setVoucherForm] = useState({
+    code: '',
+    benefit_type: 'percent_discount',
+    value: '20',
+    ends_at_utc: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+    max_total_uses: '100',
+  });
+
+  // Ticket / Barcode verification state
+  const [verifyCode, setVerifyCode] = useState('');
+  const [lookedUpTicket, setLookedUpTicket] = useState(null);
+  const [verifyLoading, setVerifyLoading] = useState(false);
+
   const loadAll = async () => {
     try {
       const [mRes, sRes, stRes, pRes, bRes, payCfg] = await Promise.all([
@@ -401,6 +415,100 @@ export default function AdminPage() {
     }
   };
 
+  const handleCreateVoucher = async (e) => {
+    e.preventDefault();
+    setError('');
+    setMessage('');
+    const isPercent = voucherForm.benefit_type === 'percent_discount';
+    const valueInt = isPercent
+      ? Math.round(Number(voucherForm.value))
+      : inputValueToCents(voucherForm.value, currency);
+    if (!Number.isFinite(valueInt) || valueInt <= 0) {
+      setError('Please enter a valid voucher discount value.');
+      return;
+    }
+    try {
+      await apiRequest('/admin/promos', {
+        method: 'POST',
+        body: JSON.stringify({
+          code: voucherForm.code.trim().toUpperCase(),
+          benefit_type: voucherForm.benefit_type,
+          value_int: valueInt,
+          ends_at_utc: voucherForm.ends_at_utc,
+          max_total_uses: Number(voucherForm.max_total_uses) || 100,
+        }),
+      });
+      setVoucherForm((prev) => ({ ...prev, code: '' }));
+      setMessage(`Voucher "${voucherForm.code.trim().toUpperCase()}" created!`);
+      loadAll();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleToggleVoucher = async (v) => {
+    setError('');
+    try {
+      await apiRequest(`/admin/promos/${v.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ is_active: !v.is_active }),
+      });
+      loadAll();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleDeleteVoucher = async (v) => {
+    setError('');
+    setMessage('');
+    try {
+      await apiRequest(`/admin/promos/${v.id}`, { method: 'DELETE' });
+      setMessage(`Deleted voucher "${v.code}".`);
+      loadAll();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleLookupTicket = async (e) => {
+    e.preventDefault();
+    if (!verifyCode.trim()) return;
+    setError('');
+    setMessage('');
+    setVerifyLoading(true);
+    try {
+      const res = await apiRequest(
+        `/admin/tickets/lookup?code=${encodeURIComponent(verifyCode.trim())}`
+      );
+      setLookedUpTicket(res.ticket);
+    } catch (err) {
+      setLookedUpTicket(null);
+      setError(err.message);
+    } finally {
+      setVerifyLoading(false);
+    }
+  };
+
+  const handleRedeemTicket = async () => {
+    if (!lookedUpTicket) return;
+    setError('');
+    setMessage('');
+    setVerifyLoading(true);
+    try {
+      const res = await apiRequest('/admin/tickets/redeem', {
+        method: 'POST',
+        body: JSON.stringify({ code: lookedUpTicket.barcode_code || lookedUpTicket.booking_ref }),
+      });
+      setLookedUpTicket(res.ticket);
+      setMessage(`Ticket ${res.ticket.barcode_code || res.ticket.booking_ref} marked as USED!`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setVerifyLoading(false);
+    }
+  };
+
   const handleMovieSelectionChange = (movieId) => {
     const selected = movies.find((m) => String(m.id) === String(movieId));
     setStForm((f) => ({
@@ -441,7 +549,10 @@ export default function AdminPage() {
           <i className="bx bx-broadcast"></i> Showtimes &amp; Prices ({showtimes.length})
         </button>
         <button type="button" className={`hall-tab-btn ${tab === 'promos' ? 'active' : ''}`} onClick={() => setTab('promos')}>
-          <i className="bx bx-purchase-tag"></i> Promo Codes ({promos.length})
+          <i className="bx bx-purchase-tag"></i> Vouchers ({promos.length})
+        </button>
+        <button type="button" className={`hall-tab-btn ${tab === 'verify' ? 'active' : ''}`} onClick={() => setTab('verify')}>
+          <i className="bx bx-barcode-reader"></i> Verify Ticket
         </button>
         {isOwner && (
           <button type="button" className={`hall-tab-btn ${tab === 'users' ? 'active' : ''}`} onClick={() => setTab('users')}>
@@ -788,13 +899,166 @@ export default function AdminPage() {
       )}
 
       {tab === 'promos' && (
-        <div className="cinema-auditorium" style={{ textAlign: 'left', maxWidth: '800px', margin: '0 auto' }}>
-          <h3 style={{ color: '#fff', marginBottom: '12px' }}>Promo Codes</h3>
-          {promos.map((p) => (
-            <div key={p.id} style={{ padding: '10px', borderBottom: '1px solid #2a2a2a', color: '#fff' }}>
-              <strong>{p.code}</strong> — {p.benefit_type} | Uses: {p.current_uses}/{p.max_total_uses}
+        <div className="auditorium-wrapper">
+          <div className="seat-summary-card" style={{ flex: 1 }}>
+            <h3>Create Discount Voucher</h3>
+            <form onSubmit={handleCreateVoucher} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <input
+                className="summary-select"
+                placeholder="Voucher Code (e.g. WELCOME20)"
+                required
+                value={voucherForm.code}
+                onChange={(e) => setVoucherForm({ ...voucherForm, code: e.target.value.toUpperCase() })}
+              />
+              <div className="promo-row-inline">
+                <select
+                  value={voucherForm.benefit_type}
+                  onChange={(e) => setVoucherForm({ ...voucherForm, benefit_type: e.target.value })}
+                >
+                  <option value="percent_discount">Percentage (%)</option>
+                  <option value="fixed_discount">Fixed Discount ({currency})</option>
+                </select>
+                <input
+                  type="number"
+                  min="1"
+                  max={voucherForm.benefit_type === 'percent_discount' ? '100' : '1000000'}
+                  placeholder={voucherForm.benefit_type === 'percent_discount' ? 'e.g. 20' : 'e.g. 5000'}
+                  required
+                  value={voucherForm.value}
+                  onChange={(e) => setVoucherForm({ ...voucherForm, value: e.target.value })}
+                />
+              </div>
+              <div className="promo-row-inline">
+                <div className="summary-field" style={{ flex: 1, marginBottom: 0 }}>
+                  <label>Expiry Date</label>
+                  <input
+                    type="date"
+                    required
+                    value={voucherForm.ends_at_utc}
+                    onChange={(e) => setVoucherForm({ ...voucherForm, ends_at_utc: e.target.value })}
+                  />
+                </div>
+                <div className="summary-field" style={{ flex: 1, marginBottom: 0 }}>
+                  <label>Max Uses</label>
+                  <input
+                    type="number"
+                    min="1"
+                    required
+                    value={voucherForm.max_total_uses}
+                    onChange={(e) => setVoucherForm({ ...voucherForm, max_total_uses: e.target.value })}
+                  />
+                </div>
+              </div>
+              <button type="submit" className="confirm-book-btn" style={{ width: '100%' }}>
+                Create Voucher
+              </button>
+            </form>
+          </div>
+
+          <div className="cinema-auditorium" style={{ flex: 1.25, textAlign: 'left' }}>
+            <h3 style={{ color: '#fff', marginBottom: '12px' }}>Active &amp; Saved Vouchers ({promos.length})</h3>
+            {promos.length === 0 ? (
+              <p style={{ color: 'var(--para-color)' }}>No vouchers created yet.</p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '460px', overflowY: 'auto' }}>
+                {promos.map((p) => (
+                  <div key={p.id} className="admin-movie-row">
+                    <div className="admin-movie-row-top">
+                      <div style={{ flex: 1 }}>
+                        <strong style={{ color: '#fff' }}>{p.code}</strong>{' '}
+                        <span className={`role-chip ${p.is_active ? 'ticket-valid-chip' : 'role-admin'}`}>
+                          {p.is_active ? 'ACTIVE' : 'DISABLED'}
+                        </span>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--para-color)', marginTop: '2px' }}>
+                          {p.benefit_type === 'percent_discount'
+                            ? `${p.value_int}% OFF`
+                            : `${formatMoney(p.value_int, p.currency)} OFF`}{' '}
+                          • Uses: {p.current_uses}/{p.max_total_uses} • Expires: {String(p.ends_at_utc).slice(0, 10)}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        <button type="button" className="pill-btn" onClick={() => handleToggleVoucher(p)}>
+                          {p.is_active ? 'Disable' : 'Enable'}
+                        </button>
+                        <button type="button" className="cancel-ticket-btn" onClick={() => handleDeleteVoucher(p)}>
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {tab === 'verify' && (
+        <div className="cinema-auditorium" style={{ textAlign: 'left', maxWidth: '720px', margin: '0 auto' }}>
+          <h3 style={{ color: '#fff', marginBottom: '8px' }}>Verify Ticket Barcode / Reference</h3>
+          <p style={{ color: 'var(--para-color)', fontSize: '0.88rem', marginBottom: '14px' }}>
+            Enter or scan the ticket barcode (<code>TKT-...</code>) or booking reference (<code>BK-...</code>) to check validity and mark it as used.
+          </p>
+          <form onSubmit={handleLookupTicket} className="promo-row-inline" style={{ marginBottom: '16px' }}>
+            <input
+              type="text"
+              placeholder="TKT-XXXXXXXXXXXX or BK-XXXXXXXXXX"
+              value={verifyCode}
+              onChange={(e) => setVerifyCode(e.target.value)}
+            />
+            <button type="submit" className="confirm-book-btn" disabled={verifyLoading}>
+              {verifyLoading ? 'Checking...' : 'Check Ticket'}
+            </button>
+          </form>
+
+          {lookedUpTicket && (
+            <div className="verify-ticket-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                <strong style={{ color: '#fff', fontSize: '1.1rem' }}>{lookedUpTicket.title_en}</strong>
+                <span
+                  className={`role-chip ${
+                    lookedUpTicket.ticket_status === 'used'
+                      ? 'role-admin'
+                      : lookedUpTicket.payment_status === 'paid'
+                      ? 'ticket-valid-chip'
+                      : 'role-owner'
+                  }`}
+                >
+                  {lookedUpTicket.ticket_status === 'used'
+                    ? 'USED'
+                    : lookedUpTicket.payment_status === 'paid'
+                    ? 'VALID'
+                    : lookedUpTicket.payment_status.toUpperCase()}
+                </span>
+              </div>
+              <div style={{ fontSize: '0.88rem', color: 'var(--para-color)', display: 'grid', gap: '4px', marginBottom: '14px' }}>
+                <span><strong>Barcode:</strong> <code>{lookedUpTicket.barcode_code || lookedUpTicket.booking_ref}</code></span>
+                <span><strong>Booking Ref:</strong> <code>{lookedUpTicket.booking_ref}</code></span>
+                <span><strong>Showtime:</strong> {lookedUpTicket.show_date} • {lookedUpTicket.display_time_local} ({lookedUpTicket.format})</span>
+                <span><strong>Hall:</strong> {lookedUpTicket.branch_name_en} — {lookedUpTicket.hall_name_en}</span>
+                <span><strong>Seats:</strong> {(lookedUpTicket.seats || []).map((s) => s.seat_id).join(', ')}</span>
+                <span><strong>Total:</strong> {formatMoney(lookedUpTicket.total_cents, lookedUpTicket.currency)}</span>
+                {lookedUpTicket.used_at && (
+                  <span style={{ color: '#fca5a5' }}>
+                    <strong>Used At:</strong> {lookedUpTicket.used_at} {lookedUpTicket.used_by_email ? `by ${lookedUpTicket.used_by_email}` : ''}
+                  </span>
+                )}
+              </div>
+              {lookedUpTicket.status === 'confirmed' &&
+                lookedUpTicket.payment_status === 'paid' &&
+                lookedUpTicket.ticket_status === 'valid' && (
+                  <button
+                    type="button"
+                    className="confirm-book-btn"
+                    style={{ width: '100%' }}
+                    disabled={verifyLoading}
+                    onClick={handleRedeemTicket}
+                  >
+                    <i className="bx bx-check-circle"></i> Mark Ticket as Used (Admit Guest)
+                  </button>
+                )}
             </div>
-          ))}
+          )}
         </div>
       )}
 

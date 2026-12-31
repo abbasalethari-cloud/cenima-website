@@ -94,6 +94,11 @@ export default function BookingPage() {
         if (!active) return;
         const fb = getDemoShowtimes();
         const found = fb.find((s) => String(s.id) === String(activeShowtimeId)) || fb[0];
+        if (!found) {
+          setShowtime(null);
+          setTakenSet(new Set());
+          return;
+        }
         const hall = fallbackHalls.find((h) => h.id === found.hall_id) || fallbackHalls[0];
         setShowtime({
           ...found,
@@ -103,7 +108,7 @@ export default function BookingPage() {
           vip_surcharge_cents: hall.vip_surcharge_cents,
           features: hall.features.map((f) => ({ icon: 'bx-check', text: f })),
         });
-        setTakenSet(new Set(['B5', 'B6', 'C4', 'D7']));
+        setTakenSet(new Set());
       }
     }
     loadSeats();
@@ -328,6 +333,18 @@ export default function BookingPage() {
   const vipRows = showtime?.vip_rows || ['E', 'F'];
   const seatsPerRow = showtime?.seats_per_row || 10;
 
+  if (!showtime && allShowtimes.length === 0) {
+    return (
+      <section className="seat-layout-page">
+        <div className="empty-state-card">
+          <i className="bx bx-chair"></i>
+          <h3>لا توجد عروض مجدولة للحجز حالياً</h3>
+          <p>No showtimes available for booking yet. An Admin needs to add a movie and publish a showtime first.</p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="seat-layout-page">
       <div className="layout-top-header">
@@ -453,11 +470,11 @@ export default function BookingPage() {
           </div>
 
           <div className="summary-field">
-            <label>Promo Code (IQMASTER20 / QI5000 / HORIZON20):</label>
+            <label>Voucher / Promo Code:</label>
             <div className="promo-row-inline">
               <input
                 type="text"
-                placeholder="Enter promo code"
+                placeholder="Enter voucher code"
                 value={promoInput}
                 disabled={Boolean(pendingBooking)}
                 onChange={(e) => setPromoInput(e.target.value)}

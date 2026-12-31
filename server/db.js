@@ -134,6 +134,10 @@ export function createDatabase(dbPath = config.dbPath) {
       currency TEXT NOT NULL DEFAULT 'SAR',
       promo_code_id INTEGER REFERENCES promo_codes(id),
       idempotency_key TEXT NOT NULL UNIQUE,
+      barcode_code TEXT,
+      ticket_status TEXT NOT NULL CHECK(ticket_status IN ('valid', 'used')) DEFAULT 'valid',
+      used_at TEXT,
+      used_by INTEGER REFERENCES users(id),
       expires_at_utc TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
@@ -233,6 +237,23 @@ function runMigrations(db) {
     const defaultPrice = config.currency === 'IQD' ? 1500000 : 1500;
     db.exec(`ALTER TABLE movies ADD COLUMN default_price_cents INTEGER NOT NULL DEFAULT ${defaultPrice};`);
   }
+
+  // Ensure bookings barcode/ticket columns exist on older databases
+  const bookingCols = db.prepare(`PRAGMA table_info(bookings)`).all();
+  if (!bookingCols.some((c) => c.name === 'barcode_code')) {
+    db.exec(`ALTER TABLE bookings ADD COLUMN barcode_code TEXT;`);
+    db.exec(`UPDATE bookings SET barcode_code = 'TKT-' || REPLACE(booking_ref, 'BK-', '') WHERE barcode_code IS NULL;`);
+  }
+  if (!bookingCols.some((c) => c.name === 'ticket_status')) {
+    db.exec(`ALTER TABLE bookings ADD COLUMN ticket_status TEXT NOT NULL DEFAULT 'valid';`);
+  }
+  if (!bookingCols.some((c) => c.name === 'used_at')) {
+    db.exec(`ALTER TABLE bookings ADD COLUMN used_at TEXT;`);
+  }
+  if (!bookingCols.some((c) => c.name === 'used_by')) {
+    db.exec(`ALTER TABLE bookings ADD COLUMN used_by INTEGER REFERENCES users(id);`);
+  }
+  db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_bookings_barcode ON bookings(barcode_code) WHERE barcode_code IS NOT NULL;`);
 }
 
 export function releaseExpiredBookings(db) {

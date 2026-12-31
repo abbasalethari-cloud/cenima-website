@@ -487,10 +487,189 @@ export function createAdminRouter(db, auth) {
     res.json({ user: { id: target.id, email: target.email, name: target.name, role: newRole } });
   });
 
-  // Promo Codes
+  // Vouchers / Promo Codes CRUD
   router.get('/promos', (_req, res) => {
     const promos = db.prepare('SELECT * FROM promo_codes ORDER BY id DESC').all();
     res.json({ promos });
+  });
+
+  const createPromoSchema = z.object({
+    code: z.string().trim().min(2).max(40).regex(/^[A-Za-z0-9_-]+$/),
+    benefit_type: z.enum(['percent_discount', 'fixed_discount', 'fixed_price']),
+    value_int: z.number().int().positive().max(100000000),
+    ends_at_utc: z.string().trim().min(10).max(40),
+    max_total_uses: z.number().int().min(1).max(1000000).default(100),
+    max_uses_per_user: z.number().int().min(1).max(1000).default(1),
+    min_tickets: z.number().int().min(1).max(20).default(1),
+    min_order_cents: z.number().int().min(0).max(100000000).default(0),
+    is_active: z.boolean().optional().default(true),
+  });
+
+  router.post('/promos', (req, res) => {
+    const parsed = createPromoSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid voucher fields', details: parsed.error.flatten() });
+    }
+    const d = parsed.data;
+    const normalizedCode = d.code.trim().toUpperCase();
+    if (d.benefit_type === 'percent_discount' && d.value_int > 100) {
+      return res.status(400).json({ error: 'Percent discount cannot exceed 100%' });
+    }
+    const existing = db.prepare('SELECT id FROM promo_codes WHERE code = ? COLLATE NOCASE').get(normalizedCode);
+    if (existing) {
+      return res.status(409).json({ error: `Voucher code "${normalizedCode}" already exists` });
+    }
+    const endsDate = new Date(d.ends_at_utc.includes('T') ? d.ends_at_utc : `${d.ends_at_utc}T23:59:59Z`);
+    if (Number.isNaN(endsDate.getTime())) {
+      return res.status(400).json({ error: 'Invalid expiry date' });
+    }
+    const startsUtc = new Date(Date.now() - 60 * 1000).toISOString();
+    const result = db.prepare(`
+      INSERT INTO promo_codes (
+        code, benefit_type, value_int, currency, starts_at_utc, ends_at_utc,
+        max_total_uses, max_uses_per_user, current_uses, is_active, min_tickets, min_order_cents
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)
+    `).run(
+      normalizedCode,
+      d.benefit_type,
+      d.value_int,
+      config.currency,
+      startsUtc,
+      endsDate.toISOString(),
+      d.max_total_uses,
+      d.max_uses_per_user,
+      d.is_active ? 1 : 0,
+      d.min_tickets,
+      d.min_order_cents
+    );
+    logAudit(req.user.id, 'CREATE_VOUCHER', 'promo_code', result.lastInsertRowid, { code: normalizedCode });
+    res.status(201).json({
+      promo: db.prepare('SELECT * FROM promo_codes WHERE id = ?').get(result.lastInsertRowid),
+    });
+  });
+
+  router.patch('/promos/:id', (req, res) => {
+    const id = Number(req.params.id);
+    const parsed = z
+      .object({
+        is_active: z.boolean().optional(),
+        max_total_uses: z.number().int().min(1).max(1000000).optional(),
+        ends_at_utc: z.string().trim().min(10).max(40).optional(),
+      })
+      .safeParse(req.body);
+    if (!Number.isInteger(id) || !parsed.success) {
+      return res.status(400).json({ error: 'Invalid voucher update payload' });
+    }
+    const existing = db.prepare('SELECT * FROM promo_codes WHERE id = ?').get(id);
+    if (!existing) return res.status(404).json({ error: 'Voucher not found' });
+
+    const nextActive = parsed.data.is_active !== undefined ? (parsed.data.is_active ? 1 : 0) : existing.is_active;
+    const nextMax = parsed.data.max_total_uses ?? existing.max_total_uses;
+    let nextEnds = existing.ends_at_utc;
+    if (parsed.data.ends_at_utc) {
+      const dt = new Date(
+        parsed.data.ends_at_utc.includes('T')
+          ? parsed.data.ends_at_utc
+          : `${parsed.data.ends_at_utc}T23:59:59Z`
+      );
+      if (Number.isNaN(dt.getTime())) {
+        return res.status(400).json({ error: 'Invalid expiry date' });
+      }
+      nextEnds = dt.toISOString();
+    }
+
+    db.prepare('UPDATE promo_codes SET is_active = ?, max_total_uses = ?, ends_at_utc = ? WHERE id = ?').run(
+      nextActive,
+      nextMax,
+      nextEnds,
+      id
+    );
+    logAudit(req.user.id, 'UPDATE_VOUCHER', 'promo_code', id, { is_active: nextActive, max_total_uses: nextMax });
+    res.json({ ok: true, promo: db.prepare('SELECT * FROM promo_codes WHERE id = ?').get(id) });
+  });
+
+  router.delete('/promos/:id', (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid voucher ID' });
+    const existing = db.prepare('SELECT * FROM promo_codes WHERE id = ?').get(id);
+    if (!existing) return res.status(404).json({ error: 'Voucher not found' });
+    db.prepare('UPDATE bookings SET promo_code_id = NULL WHERE promo_code_id = ?').run(id);
+    db.prepare('DELETE FROM promo_codes WHERE id = ?').run(id);
+    logAudit(req.user.id, 'DELETE_VOUCHER', 'promo_code', id, { code: existing.code });
+    res.json({ ok: true });
+  });
+
+  // Ticket / Barcode Verification & Redemption
+  function fetchTicketByCode(rawCode) {
+    const code = String(rawCode || '').trim().toUpperCase();
+    if (!code) return null;
+    const ticket = db
+      .prepare(`
+        SELECT b.id, b.booking_ref, b.barcode_code, b.ticket_status, b.used_at, b.status,
+               b.payment_status, b.ticket_count, b.subtotal_cents, b.discount_cents,
+               b.tax_cents, b.total_cents, b.currency, b.created_at,
+               s.show_date, s.display_time_local, s.format,
+               m.title_en, m.title_ar, m.poster_url,
+               br.name_en AS branch_name_en, br.name_ar AS branch_name_ar,
+               h.name_en AS hall_name_en, h.name_ar AS hall_name_ar,
+               u.email AS used_by_email
+        FROM bookings b
+        JOIN showtimes s ON s.id = b.showtime_id
+        JOIN movies m ON m.id = s.movie_id
+        JOIN branches br ON br.id = s.branch_id
+        JOIN halls h ON h.id = s.hall_id
+        LEFT JOIN users u ON u.id = b.used_by
+        WHERE UPPER(COALESCE(b.barcode_code, '')) = ? OR UPPER(b.booking_ref) = ?
+      `)
+      .get(code, code);
+    if (!ticket) return null;
+    const seats = db
+      .prepare('SELECT seat_id, is_vip, price_cents, status FROM booking_seats WHERE booking_id = ?')
+      .all(ticket.id);
+    return { ...ticket, seats };
+  }
+
+  router.get('/tickets/lookup', (req, res) => {
+    const code = String(req.query.code || '').trim();
+    if (!code) return res.status(400).json({ error: 'Please enter a barcode or booking reference' });
+    const ticket = fetchTicketByCode(code);
+    if (!ticket) return res.status(404).json({ error: 'Ticket not found for this barcode' });
+    res.json({ ticket });
+  });
+
+  router.post('/tickets/redeem', (req, res) => {
+    const parsed = z.object({ code: z.string().trim().min(3).max(80) }).safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid ticket code' });
+    const ticket = fetchTicketByCode(parsed.data.code);
+    if (!ticket) return res.status(404).json({ error: 'Ticket not found' });
+    if (ticket.status !== 'confirmed' || ticket.payment_status !== 'paid') {
+      return res.status(400).json({
+        error: `Ticket cannot be used (booking status: ${ticket.status}, payment: ${ticket.payment_status})`,
+        ticket,
+      });
+    }
+    if (ticket.ticket_status === 'used') {
+      return res.status(409).json({
+        error: `Ticket was already used${ticket.used_at ? ` at ${ticket.used_at}` : ''}`,
+        ticket,
+      });
+    }
+
+    const updated = db
+      .prepare(
+        `UPDATE bookings SET ticket_status = 'used', used_at = datetime('now'), used_by = ? WHERE id = ? AND ticket_status = 'valid'`
+      )
+      .run(req.user.id, ticket.id);
+
+    if (updated.changes === 0) {
+      return res.status(409).json({ error: 'Ticket was already redeemed' });
+    }
+
+    logAudit(req.user.id, 'REDEEM_TICKET', 'booking', ticket.id, {
+      barcode_code: ticket.barcode_code,
+      booking_ref: ticket.booking_ref,
+    });
+    res.json({ ok: true, ticket: fetchTicketByCode(ticket.barcode_code || ticket.booking_ref) });
   });
 
   router.get('/audit-logs', (_req, res) => {

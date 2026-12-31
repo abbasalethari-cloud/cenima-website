@@ -28,9 +28,12 @@ export default function MoviesPage() {
   const [selectedLangs, setSelectedLangs] = useState([]);
   const [selectedFormat, setSelectedFormat] = useState('All');
 
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     let active = true;
     async function load() {
+      setLoading(true);
       try {
         const [schRes, movRes] = await Promise.all([
           apiRequest(`/schedule?week=${week}`),
@@ -46,6 +49,8 @@ export default function MoviesPage() {
         setScheduleData(fb);
         setLibraryMovies(getDemoMovies());
         setSelectedDate('all');
+      } finally {
+        if (active) setLoading(false);
       }
     }
     load();
@@ -206,38 +211,46 @@ export default function MoviesPage() {
         </aside>
 
         <div className="movie-content">
-          <div
-            className="featured-banner"
-            style={{
-              backgroundImage: `url(${featuredBg})`,
-            }}
-          >
-            <span className="banner-badge">Published Weekly Showtime</span>
-
-            <div className="banner-info">
-              <h2>
-                {featured?.title_en || 'Beyond the Horizon'}
-              </h2>
-              <div className="banner-btns">
-                {featured?.display_time_local && (
-                  <button
-                    type="button"
-                    className="btn-filled"
-                    style={{ border: 'none', cursor: 'pointer' }}
-                    onClick={() => navigate(`/book/${featured.id}`)}
-                  >
-                    Book {featured.display_time_local}
-                  </button>
-                )}
-                <Link
-                  to={`/movie-details?slug=${encodeURIComponent(featured?.movie_slug || featured?.slug || 'beyond-the-horizon')}`}
-                  className="btn-outline"
-                >
-                  View Showtimes
-                </Link>
-              </div>
+          {!loading && libraryMovies.length === 0 && (scheduleData.showtimes || []).length === 0 ? (
+            <div className="empty-state-card">
+              <i className="bx bx-film"></i>
+              <h3>لا توجد أفلام معروضة حالياً</h3>
+              <p>No movies available yet. Once an Admin adds a movie with its poster, showtime, and price, it will appear here immediately.</p>
             </div>
-          </div>
+          ) : (
+            <>
+              {featured && (
+                <div
+                  className="featured-banner"
+                  style={{
+                    backgroundImage: `url(${featuredBg})`,
+                  }}
+                >
+                  <span className="banner-badge">Published Weekly Showtime</span>
+
+                  <div className="banner-info">
+                    <h2>{featured.title_en}</h2>
+                    <div className="banner-btns">
+                      {featured.display_time_local && (
+                        <button
+                          type="button"
+                          className="btn-filled"
+                          style={{ border: 'none', cursor: 'pointer' }}
+                          onClick={() => navigate(`/book/${featured.id}`)}
+                        >
+                          Book {featured.display_time_local}
+                        </button>
+                      )}
+                      <Link
+                        to={`/movie-details?slug=${encodeURIComponent(featured.movie_slug || featured.slug || '')}`}
+                        className="btn-outline"
+                      >
+                        View Showtimes
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              )}
 
           <div className="section-sub-header">
             <h3>Movie Library ({filteredLibrary.length})</h3>
@@ -396,6 +409,8 @@ export default function MoviesPage() {
                 );
               })}
             </div>
+          )}
+            </>
           )}
         </div>
       </div>
