@@ -1,8 +1,30 @@
-const DEFAULT_BASE =
-  import.meta.env.VITE_API_BASE_URL ||
-  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-    ? 'http://localhost:4000/api'
-    : '');
+function isLocalOrLanHost(hostname) {
+  return (
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    /^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(hostname)
+  );
+}
+
+function resolveApiBaseUrl() {
+  const hostname = window.location.hostname;
+  const envBase = (import.meta.env.VITE_API_BASE_URL || '').trim();
+
+  // If Vite dev proxy is running on localhost / Wi-Fi LAN IP, use dynamic hostname:4000
+  // (also rewrites accidental hardcoded localhost in .env when opened from a phone!)
+  if (isLocalOrLanHost(hostname)) {
+    if (envBase && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/i.test(envBase)) {
+      return envBase.replace(/^(https?:\/\/)(localhost|127\.0\.0\.1)/i, `$1${hostname}`);
+    }
+    return envBase || `http://${hostname}:4000/api`;
+  }
+
+  return envBase;
+}
+
+const DEFAULT_BASE = resolveApiBaseUrl();
 
 const BASE_PATH = import.meta.env.BASE_URL || '/cenima-website/';
 

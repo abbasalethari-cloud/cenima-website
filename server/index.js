@@ -9,6 +9,6 @@ ensureOwnerAccount(db);
 
 const app = createApp(db);
 
-app.listen(config.port, () => {
-  console.log(`Cinema API running on http://localhost:${config.port} (mode: ${config.paymentMode})`);
+app.listen(config.port, '0.0.0.0', () => {
+  console.log(`Cinema API running on http://0.0.0.0:${config.port} (local & Wi-Fi LAN, mode: ${config.paymentMode})`);
 });

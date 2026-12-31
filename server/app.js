@@ -32,10 +32,27 @@ export function createApp(db) {
     next();
   });
 
+  function isAllowedOrigin(origin) {
+    if (!origin) return true;
+    if (config.allowedOrigins.includes(origin)) return true;
+    try {
+      const { hostname } = new URL(origin);
+      return (
+        hostname === 'localhost' ||
+        hostname === '127.0.0.1' ||
+        /^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+        /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+        /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(hostname)
+      );
+    } catch {
+      return false;
+    }
+  }
+
   app.use(
     cors({
       origin(origin, callback) {
-        if (!origin || config.allowedOrigins.includes(origin)) {
+        if (isAllowedOrigin(origin)) {
           return callback(null, true);
         }
         return callback(new Error('Origin not allowed by CORS'));
