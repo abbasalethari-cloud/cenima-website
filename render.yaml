@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: cinema-ticket-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: CINEMA_CURRENCY
+        value: IQD
+      - key: CINEMA_TIMEZONE
+        value: Asia/Baghdad
+      - key: PAYMENT_PROVIDER_MODE
+        value: mock
+      - key: ALLOWED_ORIGINS
+        value: https://abbasalethari-cloud.github.io
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PAYMENT_WEBHOOK_SECRET
+        generateValue: true
+      - key: OWNER_EMAIL
+        sync: false
+      - key: OWNER_PASSWORD
+        sync: false
+      - key: OWNER_NAME
+        value: Cinema Owner
