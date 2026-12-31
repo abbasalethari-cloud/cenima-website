@@ -12,9 +12,12 @@ function resolveApiBaseUrl() {
   const hostname = window.location.hostname;
   const envBase = (import.meta.env.VITE_API_BASE_URL || '').trim();
 
-  // If Vite dev proxy is running on localhost / Wi-Fi LAN IP, use dynamic hostname:4000
-  // (also rewrites accidental hardcoded localhost in .env when opened from a phone!)
   if (isLocalOrLanHost(hostname)) {
+    // In Vite dev server, use same-origin relative '/api' through Vite proxy:
+    // eliminates CORS, port 4000 firewall blocks, and cookie SameSite issues on phones!
+    if (import.meta.env.DEV) {
+      return '/api';
+    }
     if (envBase && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/i.test(envBase)) {
       return envBase.replace(/^(https?:\/\/)(localhost|127\.0\.0\.1)/i, `$1${hostname}`);
     }
@@ -29,7 +32,10 @@ const DEFAULT_BASE = resolveApiBaseUrl();
 const BASE_PATH = import.meta.env.BASE_URL || '/cenima-website/';
 
 export const API_BASE_URL = DEFAULT_BASE;
-export const API_ORIGIN = DEFAULT_BASE ? DEFAULT_BASE.replace(/\/api\/?$/, '') : '';
+export const API_ORIGIN =
+  DEFAULT_BASE && DEFAULT_BASE.startsWith('http')
+    ? DEFAULT_BASE.replace(/\/api\/?$/, '')
+    : '';
 export const FALLBACK_POSTER = `${BASE_PATH}posters/fallback.svg`;
 
 export function resolvePosterUrl(url) {
@@ -38,7 +44,7 @@ export function resolvePosterUrl(url) {
   if (!trimmed) return FALLBACK_POSTER;
   if (/^(https?:\/\/|data:image\/|blob:)/i.test(trimmed)) return trimmed;
   if (trimmed.startsWith('/uploads/')) {
-    return API_ORIGIN ? `${API_ORIGIN}${trimmed}` : FALLBACK_POSTER;
+    return API_ORIGIN ? `${API_ORIGIN}${trimmed}` : trimmed;
   }
   if (trimmed.startsWith('/posters/') || trimmed.startsWith('posters/')) {
     return `${BASE_PATH}${trimmed.replace(/^\/+/, '')}`;
