@@ -10,18 +10,23 @@ import { hashPassword, signWebhookPayload } from '../server/security.js';
 function startTestServer() {
   const db = createDatabase(':memory:');
   seedIfEmpty(db);
-  // Seed one admin and two customer users for RBAC & IDOR tests
+  // Seed one owner, one admin, and two standard users for RBAC & IDOR tests
+  db.prepare(`INSERT INTO users (email, name, password_hash, role) VALUES (?, ?, ?, 'owner')`).run(
+    'owner@test.local',
+    'Test Owner',
+    hashPassword('OwnerStrongPass!123')
+  );
   db.prepare(`INSERT INTO users (email, name, password_hash, role) VALUES (?, ?, ?, 'admin')`).run(
     'admin@test.local',
     'Test Admin',
     hashPassword('AdminStrongPass!123')
   );
-  db.prepare(`INSERT INTO users (email, name, password_hash, role) VALUES (?, ?, ?, 'customer')`).run(
+  db.prepare(`INSERT INTO users (email, name, password_hash, role) VALUES (?, ?, ?, 'user')`).run(
     'alice@test.local',
     'Alice',
     hashPassword('CustomerPass!123')
   );
-  db.prepare(`INSERT INTO users (email, name, password_hash, role) VALUES (?, ?, ?, 'customer')`).run(
+  db.prepare(`INSERT INTO users (email, name, password_hash, role) VALUES (?, ?, ?, 'user')`).run(
     'bob@test.local',
     'Bob',
     hashPassword('CustomerPass!123')
@@ -31,7 +36,8 @@ function startTestServer() {
   return new Promise((resolve) => {
     const server = app.listen(0, () => {
       const { port } = server.address();
-      resolve({ db, server, baseUrl: `http://127.0.0.1:${port}/api` });
+      const origin = `http://127.0.0.1:${port}`;
+      resolve({ db, server, origin, baseUrl: `${origin}/api` });
     });
   });
 }
@@ -79,7 +85,7 @@ test('2. Weekly schedule & RBAC & Overlap & Promo & Payment & Race Condition & I
   const unauthAdmin = await fetch(`${baseUrl}/admin/movies`);
   assert.equal(unauthAdmin.status, 401);
 
-  // Customer login & RBAC -> 403 on admin routes
+  // User login & RBAC -> 403 on admin routes
   const aliceAuth = await loginAs(baseUrl, 'alice@test.local', 'CustomerPass!123');
   const bobAuth = await loginAs(baseUrl, 'bob@test.local', 'CustomerPass!123');
   const custAdmin = await fetch(`${baseUrl}/admin/movies`, {
@@ -105,7 +111,7 @@ test('2. Weekly schedule & RBAC & Overlap & Promo & Payment & Race Condition & I
       format: '2D',
       language: 'English',
       subtitle_language: 'Arabic',
-      base_price_cents: 5000,
+      base_price_cents: 500000,
     }),
   });
   assert.equal(overlapRes.status, 409);
@@ -273,4 +279,257 @@ test('2. Weekly schedule & RBAC & Overlap & Promo & Payment & Race Condition & I
   });
   const w2Json = await w2.json();
   assert.equal(w2Json.duplicate, true);
+});
+
+test('3. Public register forces user role & Owner-only Admin promotion/revocation', async (t) => {
+  const { server, baseUrl } = await startTestServer();
+  t.after(() => server.close());
+
+  // Attempt privilege escalation during public signup
+  const regRes = await fetch(`${baseUrl}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Mallory',
+      email: 'mallory@test.local',
+      password: 'MalloryPassword!123',
+      role: 'owner',
+    }),
+  });
+  assert.equal(regRes.status, 201);
+  const regData = await regRes.json();
+  assert.equal(regData.user.role, 'user');
+
+  // Newly registered user cannot access admin routes or owner user list
+  const malloryAdminCheck = await fetch(`${baseUrl}/admin/movies`, {
+    headers: { Authorization: `Bearer ${regData.token}` },
+  });
+  assert.equal(malloryAdminCheck.status, 403);
+
+  // Regular admin cannot list users or promote/revoke roles (Owner only!)
+  const adminAuth = await loginAs(baseUrl, 'admin@test.local', 'AdminStrongPass!123');
+  const adminUsersRes = await fetch(`${baseUrl}/admin/users`, {
+    headers: { Authorization: `Bearer ${adminAuth.token}` },
+  });
+  assert.equal(adminUsersRes.status, 403);
+
+  const adminPromoteRes = await fetch(`${baseUrl}/admin/users/${regData.user.id}/role`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${adminAuth.token}`,
+    },
+    body: JSON.stringify({ role: 'admin' }),
+  });
+  assert.equal(adminPromoteRes.status, 403);
+
+  // Owner can list users and promote Mallory to admin
+  const ownerAuth = await loginAs(baseUrl, 'owner@test.local', 'OwnerStrongPass!123');
+  const ownerUsersRes = await fetch(`${baseUrl}/admin/users`, {
+    headers: { Authorization: `Bearer ${ownerAuth.token}` },
+  });
+  assert.equal(ownerUsersRes.status, 200);
+  const ownerUsersData = await ownerUsersRes.json();
+  assert.ok(ownerUsersData.users.some((u) => u.email === 'mallory@test.local'));
+
+  // Owner cannot be demoted
+  const demoteOwnerRes = await fetch(`${baseUrl}/admin/users/${ownerAuth.user.id}/role`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${ownerAuth.token}`,
+    },
+    body: JSON.stringify({ role: 'user' }),
+  });
+  assert.equal(demoteOwnerRes.status, 403);
+
+  // Grant admin -> Mallory logs in and gets access
+  const grantRes = await fetch(`${baseUrl}/admin/users/${regData.user.id}/role`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${ownerAuth.token}`,
+    },
+    body: JSON.stringify({ role: 'admin' }),
+  });
+  assert.equal(grantRes.status, 200);
+  const malloryAdminLogin = await loginAs(baseUrl, 'mallory@test.local', 'MalloryPassword!123');
+  assert.equal(malloryAdminLogin.user.role, 'admin');
+  const malloryNowAllowed = await fetch(`${baseUrl}/admin/movies`, {
+    headers: { Authorization: `Bearer ${malloryAdminLogin.token}` },
+  });
+  assert.equal(malloryNowAllowed.status, 200);
+
+  // Revoke admin -> previous JWT is IMMEDIATELY invalidated (token_version incremented)
+  const revokeRes = await fetch(`${baseUrl}/admin/users/${regData.user.id}/role`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${ownerAuth.token}`,
+    },
+    body: JSON.stringify({ role: 'user' }),
+  });
+  assert.equal(revokeRes.status, 200);
+  const revokedTokenRes = await fetch(`${baseUrl}/admin/movies`, {
+    headers: { Authorization: `Bearer ${malloryAdminLogin.token}` },
+  });
+  assert.equal(revokedTokenRes.status, 401);
+});
+
+test('4. Poster upload, fallback poster, dynamic price editing & Stripe config/webhook', async (t) => {
+  const { server, origin, baseUrl } = await startTestServer();
+  let uploadedFilePath = null;
+  t.after(() => {
+    server.close();
+    if (uploadedFilePath && fs.existsSync(uploadedFilePath)) {
+      fs.unlinkSync(uploadedFilePath);
+    }
+  });
+
+  const adminAuth = await loginAs(baseUrl, 'admin@test.local', 'AdminStrongPass!123');
+  const userAuth = await loginAs(baseUrl, 'alice@test.local', 'CustomerPass!123');
+
+  // Upload a valid minimal 1x1 PNG poster
+  const pngBytes = Buffer.from(
+    '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360606060000000050001a5f645400000000049454e44ae426082',
+    'hex'
+  );
+  const form = new FormData();
+  form.append('poster', new Blob([pngBytes], { type: 'image/png' }), 'test-poster.png');
+
+  const uploadRes = await fetch(`${baseUrl}/admin/upload-poster`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${adminAuth.token}` },
+    body: form,
+  });
+  assert.equal(uploadRes.status, 201);
+  const uploadJson = await uploadRes.json();
+  assert.match(uploadJson.url, /^\/uploads\/poster-.+\.png$/);
+  uploadedFilePath = path.join(process.cwd(), 'server', 'uploads', path.basename(uploadJson.url));
+
+  // Uploaded poster is served publicly via /uploads/...
+  const servedPoster = await fetch(`${origin}${uploadJson.url}`);
+  assert.equal(servedPoster.status, 200);
+
+  // Create movie with uploaded poster & custom price
+  const createMovieRes = await fetch(`${baseUrl}/admin/movies`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${adminAuth.token}`,
+    },
+    body: JSON.stringify({
+      title_en: 'Poster Test Film',
+      description_en: 'Testing immediate poster visibility and price editing',
+      poster_url: uploadJson.url,
+      duration_minutes: 105,
+      language: 'English',
+      subtitle_language: 'Arabic',
+      genres: ['Drama'],
+      age_rating: 'PG-13',
+      default_price_cents: 1200000,
+    }),
+  });
+  assert.equal(createMovieRes.status, 201);
+  const movieCreated = await createMovieRes.json();
+  assert.equal(movieCreated.poster_url, uploadJson.url);
+
+  // Create movie WITHOUT poster -> automatically receives fallback poster
+  const noPosterRes = await fetch(`${baseUrl}/admin/movies`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${adminAuth.token}`,
+    },
+    body: JSON.stringify({
+      title_en: 'Fallback Poster Film',
+      description_en: 'Movie created without poster image',
+      duration_minutes: 95,
+      language: 'Arabic',
+      subtitle_language: 'English',
+      genres: ['Drama'],
+      age_rating: 'G',
+      default_price_cents: 800000,
+    }),
+  });
+  assert.equal(noPosterRes.status, 201);
+  const noPosterJson = await noPosterRes.json();
+  assert.match(noPosterJson.poster_url, /posters\/fallback\.svg$/);
+
+  // Verify movie appears immediately in public GET /api/movies
+  const publicMovies = await fetch(`${baseUrl}/movies`).then((r) => r.json());
+  const foundMovie = publicMovies.movies.find((m) => m.id === movieCreated.id);
+  assert.ok(foundMovie);
+  assert.equal(foundMovie.poster_url, uploadJson.url);
+  assert.equal(foundMovie.default_price_cents, 1200000);
+
+  // Admin updates movie price and creates showtime, then edits showtime price for small payment test
+  const schRes = await fetch(`${baseUrl}/schedule?week=this`).then((r) => r.json());
+  const futureDate = schRes.days[schRes.days.length - 1].date;
+  const stRes = await fetch(`${baseUrl}/admin/showtimes`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${adminAuth.token}`,
+    },
+    body: JSON.stringify({
+      schedule_id: schRes.schedule.id,
+      movie_id: movieCreated.id,
+      branch_id: 1,
+      hall_id: 2,
+      show_date: futureDate,
+      display_time_local: '14:00',
+      format: '2D',
+      language: 'English',
+      subtitle_language: 'Arabic',
+      base_price_cents: 1200000,
+    }),
+  });
+  assert.equal(stRes.status, 201);
+  const stCreated = await stRes.json();
+
+  // Sync price down via PATCH /admin/movies/:id
+  const patchMovieRes = await fetch(`${baseUrl}/admin/movies/${movieCreated.id}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${adminAuth.token}`,
+    },
+    body: JSON.stringify({ default_price_cents: 100000, syncShowtimes: true }),
+  });
+  assert.equal(patchMovieRes.status, 200);
+  const patchMovieJson = await patchMovieRes.json();
+  assert.equal(patchMovieJson.updatedShowtimes, 1);
+
+  // Booking total uses the updated showtime price dynamically (1000 IQD + 15% tax = 1150 IQD -> 115000)
+  const bkRes = await fetch(`${baseUrl}/bookings`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${userAuth.token}`,
+    },
+    body: JSON.stringify({
+      showtimeId: stCreated.id,
+      seatIds: ['A1'],
+      idempotencyKey: 'dynamic-price-test-001',
+    }),
+  });
+  assert.equal(bkRes.status, 201);
+  const bkJson = await bkRes.json();
+  assert.equal(bkJson.booking.subtotal_cents, 100000);
+  assert.equal(bkJson.booking.total_cents, 115000);
+
+  // Public payment config endpoint works
+  const payCfg = await fetch(`${baseUrl}/payments/config`);
+  assert.equal(payCfg.status, 200);
+  const payCfgJson = await payCfg.json();
+  assert.ok(['mock', 'stripe'].includes(payCfgJson.mode));
+
+  // Unconfigured/unsigned Stripe webhook is rejected
+  const stripeWebhookRes = await fetch(`${baseUrl}/webhooks/stripe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: 'evt_fake' }),
+  });
+  assert.ok([400, 503].includes(stripeWebhookRes.status));
 });

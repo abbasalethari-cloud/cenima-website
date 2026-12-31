@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCinema } from '../context/CinemaContext';
-import { apiRequest, formatMoney } from '../services/api';
+import { apiRequest, formatMoney, resolvePosterUrl, handlePosterError } from '../services/api';
 import { buildFallbackSchedule, getDemoMovies } from '../data/fallbackData';
-
-const FALLBACK_POSTER = `${import.meta.env.BASE_URL || '/cenima-website/'}posters/fallback.svg`;
 
 export default function MovieDetailsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -76,16 +74,14 @@ export default function MovieDetailsPage() {
 
       <div
         className="details-hero-card"
-        style={{ backgroundImage: `url('${activeMovie.poster_url || FALLBACK_POSTER}')` }}
+        style={{ backgroundImage: `url('${resolvePosterUrl(activeMovie.poster_url)}')` }}
       >
         <div className="details-hero-inner">
           <img
-            src={activeMovie.poster_url || FALLBACK_POSTER}
+            src={resolvePosterUrl(activeMovie.poster_url)}
             alt={activeMovie.title_en}
             className="details-poster"
-            onError={(e) => {
-              e.currentTarget.src = FALLBACK_POSTER;
-            }}
+            onError={handlePosterError}
           />
 
           <div className="details-info-col">

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useCinema } from '../context/CinemaContext';
-import { apiRequest, formatMoney } from '../services/api';
+import { apiRequest, formatMoney, resolvePosterUrl, handlePosterError } from '../services/api';
 import { getDemoShowtimes, fallbackHalls } from '../data/fallbackData';
+import StripeCheckoutForm from '../components/StripeCheckoutForm';
 
 function makeIdempotencyKey(prefix) {
   if (crypto?.randomUUID) return `${prefix}-${crypto.randomUUID()}`;
@@ -27,10 +28,30 @@ export default function BookingPage() {
   const [serverQuote, setServerQuote] = useState(null);
 
   const [pendingBooking, setPendingBooking] = useState(null);
+  const [bookingAccessToken, setBookingAccessToken] = useState(null);
   const [paymentIntent, setPaymentIntent] = useState(null);
+  const [paymentConfig, setPaymentConfig] = useState({ mode: 'mock', stripePublishableKey: null });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [idemKey] = useState(() => makeIdempotencyKey('bk'));
+  const [idemKey, setIdemKey] = useState(() => makeIdempotencyKey('bk'));
+
+  // Load payment provider config from backend
+  useEffect(() => {
+    let active = true;
+    async function loadPaymentCfg() {
+      if (!apiOnline) return;
+      try {
+        const cfg = await apiRequest('/payments/config');
+        if (active && cfg?.mode) setPaymentConfig(cfg);
+      } catch {
+        // leave default mock fallback
+      }
+    }
+    loadPaymentCfg();
+    return () => {
+      active = false;
+    };
+  }, [apiOnline]);
 
   // Load published showtimes list for dropdown
   useEffect(() => {
@@ -176,7 +197,8 @@ export default function BookingPage() {
     if (!apiOnline) {
       const ref = `BK-DEMO-${Math.floor(100000 + Math.random() * 900000)}`;
       setPendingBooking({ booking_ref: ref, total_cents: pricing.total, currency: showtime.currency || 'IQD' });
-      setPaymentIntent({ intentId: `pi_demo_${Date.now()}` });
+      setBookingAccessToken(null);
+      setPaymentIntent({ intentId: `pi_demo_${Date.now()}`, mode: 'mock' });
       setSubmitting(false);
       return;
     }
@@ -195,6 +217,9 @@ export default function BookingPage() {
       });
       if (bkRes.accessToken) {
         saveGuestBookingRef(bkRes.booking.booking_ref, bkRes.accessToken);
+        setBookingAccessToken(bkRes.accessToken);
+      } else {
+        setBookingAccessToken(null);
       }
       const intentRes = await apiRequest('/payments/create-intent', {
         method: 'POST',
@@ -212,6 +237,34 @@ export default function BookingPage() {
       setError(err.message);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleReleasePendingBooking = async () => {
+    if (!pendingBooking) return;
+    if (apiOnline) {
+      try {
+        await apiRequest(`/bookings/${encodeURIComponent(pendingBooking.booking_ref)}/cancel`, {
+          method: 'POST',
+          headers: bookingAccessToken ? { 'x-booking-token': bookingAccessToken } : {},
+          body: JSON.stringify({}),
+        });
+      } catch {
+        // Ignore if already expired/released
+      }
+    }
+    setPendingBooking(null);
+    setPaymentIntent(null);
+    setBookingAccessToken(null);
+    setIdemKey(makeIdempotencyKey('bk'));
+    // Refresh seat availability
+    if (activeShowtimeId && apiOnline) {
+      try {
+        const res = await apiRequest(`/showtimes/${activeShowtimeId}/seats`);
+        setTakenSet(new Set((res.takenSeats || []).map((s) => s.seat_id)));
+      } catch {
+        // ignore
+      }
     }
   };
 
@@ -259,6 +312,8 @@ export default function BookingPage() {
         setError('Card declined. Seat lock released.');
         setPendingBooking(null);
         setPaymentIntent(null);
+        setBookingAccessToken(null);
+        setIdemKey(makeIdempotencyKey('bk'));
       } else {
         navigate('/my-booking');
       }
@@ -283,6 +338,12 @@ export default function BookingPage() {
       {showtime && (
         <div className="hall-info-bar">
           <div className="hall-features">
+            <img
+              src={resolvePosterUrl(showtime.poster_url)}
+              alt={showtime.title_en}
+              onError={handlePosterError}
+              style={{ width: '40px', height: '56px', objectFit: 'cover', borderRadius: '6px' }}
+            />
             <span><i className="bx bx-film"></i> {showtime.title_en}</span>
             <span><i className="bx bx-calendar"></i> {showtime.show_date} • {showtime.display_time_local}</span>
             <span><i className="bx bx-chair"></i> {showtime.hall_name_en} ({showtime.format})</span>
@@ -443,13 +504,41 @@ export default function BookingPage() {
               disabled={selectedSeats.length === 0 || submitting}
               onClick={handleConfirmSeats}
             >
-              {submitting ? 'Locking Seats...' : 'Continue to Payment (Test Mode)'}
+              {submitting
+                ? 'Locking Seats...'
+                : paymentConfig.mode === 'stripe'
+                ? 'Continue to Secure Card Payment'
+                : 'Continue to Payment (Test Mode)'}
             </button>
+          ) : paymentIntent?.mode === 'stripe' && paymentIntent?.clientSecret ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <small style={{ color: '#6EE7B7' }}>
+                Seats locked! Ref: {pendingBooking.booking_ref}
+              </small>
+              <StripeCheckoutForm
+                publishableKey={paymentIntent.publishableKey || paymentConfig.stripePublishableKey}
+                clientSecret={paymentIntent.clientSecret}
+                intentId={paymentIntent.intentId}
+                bookingRef={pendingBooking.booking_ref}
+                accessToken={bookingAccessToken}
+                amountCents={paymentIntent.amountCents}
+                currency={paymentIntent.currency}
+                displayTotalCents={paymentIntent.displayTotalCents ?? pendingBooking.total_cents}
+                displayCurrency={paymentIntent.displayCurrency ?? pendingBooking.currency}
+                onSuccess={() => navigate('/my-booking')}
+                onCancel={handleReleasePendingBooking}
+              />
+            </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <small style={{ color: '#6EE7B7' }}>
                 Seats locked! Ref: {pendingBooking.booking_ref}
               </small>
+              <div className="auth-alert warn" style={{ marginBottom: '4px', fontSize: '0.8rem' }}>
+                <strong>Test Mode:</strong> Add <code>STRIPE_SECRET_KEY</code>,{' '}
+                <code>STRIPE_PUBLISHABLE_KEY</code>, and <code>STRIPE_WEBHOOK_SECRET</code> to{' '}
+                <code>.env</code> to enable live Stripe card checkout.
+              </div>
               <button
                 type="button"
                 className="confirm-book-btn"

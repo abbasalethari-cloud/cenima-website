@@ -19,6 +19,7 @@ export function createApp(db) {
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
+          imgSrc: ["'self'", 'data:', 'blob:', 'https:', 'http:'],
           frameAncestors: ["'none'"],
         },
       },
@@ -45,12 +46,13 @@ export function createApp(db) {
 
   app.use(cookieParser());
 
-  // Webhook uses raw text/json body for HMAC signature verification
+  // Webhooks require raw body for HMAC / Stripe signature verification
+  app.use('/api/webhooks/stripe', express.raw({ type: 'application/json', limit: '256kb' }));
   app.use('/api/webhooks/payment', express.text({ type: 'application/json', limit: '256kb' }));
   app.use(express.json({ limit: '512kb' }));
 
   app.use((req, res, next) => {
-    if (req.path === '/api/webhooks/payment') return next();
+    if (req.path === '/api/webhooks/payment' || req.path === '/api/webhooks/stripe') return next();
     return verifyCsrf(req, res, next);
   });
 
@@ -60,6 +62,9 @@ export function createApp(db) {
   app.use('/api/admin', createAdminRouter(db, auth));
 
   app.use((err, _req, res, _next) => {
+    if (err?.code === 'LIMIT_FILE_SIZE') {
+      return res.status(400).json({ error: 'Uploaded file is too large (max 5 MB)' });
+    }
     const status = err.status || 500;
     const message = status >= 500 ? 'Internal server error' : err.message;
     if (status >= 500) {

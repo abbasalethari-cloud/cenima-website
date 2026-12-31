@@ -7,9 +7,29 @@ function addDaysISO(baseDate, days) {
   return d.toISOString().slice(0, 10);
 }
 
+export function ensureOwnerAccount(db) {
+  if (!config.ownerEmail || !config.ownerPassword || config.ownerPassword.length < 8) {
+    return false;
+  }
+  const existing = db.prepare('SELECT id, role FROM users WHERE email = ?').get(config.ownerEmail);
+  if (existing) {
+    if (existing.role !== 'owner') {
+      db.prepare(`UPDATE users SET role = 'owner', token_version = token_version + 1 WHERE id = ?`).run(existing.id);
+    }
+    return true;
+  }
+  db.prepare(
+    `INSERT INTO users (email, name, password_hash, role) VALUES (?, ?, ?, 'owner')`
+  ).run(config.ownerEmail, config.ownerName || 'Cinema Owner', hashPassword(config.ownerPassword));
+  return true;
+}
+
 export function seedIfEmpty(db, basePath = '/cenima-website') {
   const movieCount = db.prepare('SELECT COUNT(*) AS c FROM movies').get().c;
-  if (movieCount > 0) return;
+  if (movieCount > 0) {
+    ensureOwnerAccount(db);
+    return;
+  }
 
   const insertBranch = db.prepare(
     'INSERT INTO branches (code, name_en, name_ar, city, timezone) VALUES (?, ?, ?, ?, ?)'
@@ -210,9 +230,10 @@ export function seedIfEmpty(db, basePath = '/cenima-website') {
     },
   ];
 
+  const defaultMoviePrice = config.currency === 'IQD' ? 1500000 : 1500;
   const insertMovie = db.prepare(`
-    INSERT INTO movies (slug, title_en, title_ar, description_en, description_ar, poster_url, cover_url, duration_minutes, language, subtitle_language, genres_json, age_rating, cast_note, is_active)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+    INSERT INTO movies (slug, title_en, title_ar, description_en, description_ar, poster_url, cover_url, duration_minutes, language, subtitle_language, genres_json, age_rating, cast_note, default_price_cents, is_active)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
   `);
 
   const movieIds = originalMovies.map((m) =>
@@ -229,7 +250,8 @@ export function seedIfEmpty(db, basePath = '/cenima-website') {
       m.subtitle_language,
       JSON.stringify(m.genres),
       m.age_rating,
-      m.cast_note
+      m.cast_note,
+      defaultMoviePrice
     ).lastInsertRowid
   );
 
@@ -274,15 +296,18 @@ export function seedIfEmpty(db, basePath = '/cenima-website') {
   ];
 
   for (const s of slots) {
-    const showDate = addDaysISO(today, s.dayOffset);
-    // Ensure future time if dayOffset === 0
+    let showDate = addDaysISO(today, s.dayOffset);
+    // Ensure future time if dayOffset === 0, keeping show_date & display_time_local aligned to +03:00
     const startDt = new Date(`${showDate}T${String(s.hour).padStart(2, '0')}:${String(s.min).padStart(2, '0')}:00+03:00`);
     if (s.dayOffset === 0 && startDt <= new Date()) {
       startDt.setTime(Date.now() + 2 * 60 * 60 * 1000);
+      startDt.setSeconds(0, 0);
     }
+    const localShifted = new Date(startDt.getTime() + 3 * 60 * 60 * 1000);
+    showDate = localShifted.toISOString().slice(0, 10);
+    const localHHMM = localShifted.toISOString().slice(11, 16);
     const movie = originalMovies[s.movieIdx];
     const endDt = new Date(startDt.getTime() + (movie.duration_minutes + 20) * 60 * 1000);
-    const localHHMM = `${String(startDt.getHours()).padStart(2, '0')}:${String(startDt.getMinutes()).padStart(2, '0')}`;
     insertShowtime.run(
       s.nextWeek ? sNextWeek : sThisWeek,
       movieIds[s.movieIdx],
@@ -314,6 +339,9 @@ export function seedIfEmpty(db, basePath = '/cenima-website') {
   insertPromo.run('IQMASTER20', 'percent_discount', 20, config.currency, pastStart, futureEnd, 300, 3, 1, 1, 0, JSON.stringify(['mastercard']), JSON.stringify(['QI', 'TBI', 'FIB', 'ALTAIF']));
   insertPromo.run('QI5000', 'fixed_discount', 500000, config.currency, pastStart, futureEnd, 200, 2, 1, 1, 1000000, JSON.stringify(['mastercard']), JSON.stringify(['QI', 'TBI', 'FIB']));
   insertPromo.run('EXPIRED10', 'percent_discount', 10, config.currency, pastStart, pastEnd, 100, 1, 1, 1, 0, null, null);
+
+  // Bootstrap Owner account if configured via OWNER_EMAIL / OWNER_PASSWORD
+  ensureOwnerAccount(db);
 
   // Optional bootstrap admin ONLY if explicitly provided via environment variables
   if (process.env.ADMIN_BOOTSTRAP_EMAIL && process.env.ADMIN_BOOTSTRAP_PASSWORD) {

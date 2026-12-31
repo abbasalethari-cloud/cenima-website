@@ -18,7 +18,7 @@ export default function AuthPage() {
 
     if (!apiOnline) {
       setError(
-        'Backend server is not connected. Start the local server (npm.cmd run server) to sign in with real credentials, or open Cinema Admin directly for local Demo Preview.'
+        'Backend server is not connected. Start the local server (npm.cmd run server) to sign in or create an account.'
       );
       return;
     }
@@ -29,7 +29,8 @@ export default function AuthPage() {
         mode === 'login'
           ? await login(email, password)
           : await register(name, email, password);
-      navigate(user.role === 'admin' ? '/admin' : '/movies');
+      const isPrivileged = user.role === 'admin' || user.role === 'owner';
+      navigate(isPrivileged ? '/admin' : '/movies');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -43,8 +44,8 @@ export default function AuthPage() {
         <h2>{mode === 'login' ? 'Sign In' : 'Create Account'}</h2>
         <p className="auth-subtitle">
           {mode === 'login'
-            ? 'Access your cinema account or Admin dashboard'
-            : 'Register a customer account for ticket bookings'}
+            ? 'Access your account to browse movies and manage bookings'
+            : 'New accounts are registered with standard customer (user) access only'}
         </p>
 
         <div className="auth-tabs">
@@ -72,23 +73,8 @@ export default function AuthPage() {
 
         {!apiOnline && (
           <div className="auth-alert warn">
-            <strong>Backend Offline:</strong> Real Admin login requires running{' '}
-            <code>npm.cmd run server</code> locally (or hosting the backend). You can still preview{' '}
-            <button
-              type="button"
-              onClick={() => navigate('/admin')}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#fff',
-                textDecoration: 'underline',
-                cursor: 'pointer',
-                fontWeight: 700,
-              }}
-            >
-              Demo Cinema Admin
-            </button>
-            .
+            <strong>Backend Offline:</strong> Start the backend server with{' '}
+            <code>npm.cmd run server</code> to authenticate securely.
           </div>
         )}
 
@@ -102,7 +88,7 @@ export default function AuthPage() {
                 id="auth-name"
                 type="text"
                 required
-                placeholder="Enter your name"
+                placeholder="Enter your full name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
@@ -115,7 +101,7 @@ export default function AuthPage() {
               id="auth-email"
               type="email"
               required
-              placeholder="admin@cinema.local"
+              placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -128,11 +114,18 @@ export default function AuthPage() {
               type="password"
               required
               minLength={8}
-              placeholder="••••••••"
+              placeholder="Minimum 8 characters"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
+
+          {mode === 'register' && (
+            <p className="auth-role-note">
+              <i className="bx bx-shield-quarter"></i> Public registration creates a standard{' '}
+              <strong>User</strong> account. Admin privileges can only be granted by the Cinema Owner.
+            </p>
+          )}
 
           <button
             type="submit"
@@ -141,7 +134,9 @@ export default function AuthPage() {
             disabled={submitting}
           >
             {submitting
-              ? 'Signing in...'
+              ? mode === 'login'
+                ? 'Signing in...'
+                : 'Creating account...'
               : mode === 'login'
               ? 'Sign In'
               : 'Create Account'}

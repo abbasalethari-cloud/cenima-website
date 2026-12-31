@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useCinema } from '../context/CinemaContext';
-
-const FALLBACK_POSTER = `${import.meta.env.BASE_URL || '/cenima-website/'}posters/fallback.svg`;
+import { resolvePosterUrl, handlePosterError } from '../services/api';
 
 export default function FavoritesPage() {
   const { favorites, toggleFavorite } = useCinema();
@@ -27,15 +26,13 @@ export default function FavoritesPage() {
                 <i className="bx bxs-heart"></i>
               </button>
               <img
-                src={movie.poster_url || FALLBACK_POSTER}
+                src={resolvePosterUrl(movie.poster_url)}
                 alt={movie.title_en}
                 style={{ cursor: 'pointer' }}
                 onClick={() =>
                   navigate(`/movie-details?slug=${encodeURIComponent(movie.slug)}`)
                 }
-                onError={(e) => {
-                  e.currentTarget.src = FALLBACK_POSTER;
-                }}
+                onError={handlePosterError}
               />
               <h3
                 style={{ cursor: 'pointer' }}

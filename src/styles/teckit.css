@@ -2206,3 +2206,236 @@ button, .nav-btn, .m-buy-btn, .apply-btn, .confirm-book-btn, .hall-tab-btn, .pil
   border: 1px solid #f59e0b;
   color: #fde68a;
 }
+
+.auth-role-note {
+  font-size: 0.8rem;
+  color: var(--para-color);
+  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+/* ===== Header User & Role Controls ===== */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-signin-link {
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  transition: all 0.25s;
+}
+
+.header-signin-link:hover {
+  border-color: var(--secoundry-color);
+  color: var(--secoundry-color);
+}
+
+.header-user-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(20, 20, 20, 0.9);
+  border: 1px solid #333;
+  border-radius: 999px;
+  padding: 4px 10px 4px 8px;
+}
+
+.header-user-name {
+  color: #fff;
+  font-size: 0.82rem;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-logout-btn {
+  background: transparent;
+  border: none;
+  color: var(--para-color);
+  cursor: pointer;
+  min-height: auto;
+  display: flex;
+  align-items: center;
+  font-size: 1.1rem;
+  padding: 2px;
+}
+
+.header-logout-btn:hover {
+  color: var(--secoundry-color);
+}
+
+.role-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.role-owner {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde68a;
+  border: 1px solid #f59e0b;
+}
+
+.role-admin {
+  background: rgba(217, 35, 46, 0.2);
+  color: #fca5a5;
+  border: 1px solid var(--secoundry-color);
+}
+
+.role-user {
+  background: rgba(148, 163, 184, 0.18);
+  color: #e2e8f0;
+  border: 1px solid #475569;
+}
+
+/* ===== Section Sub Headers ===== */
+.section-sub-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #2b2b2b;
+}
+
+.section-sub-header h3 {
+  color: #fff;
+  font-size: 1.25rem;
+}
+
+.section-sub-header span {
+  color: var(--para-color);
+  font-size: 0.85rem;
+}
+
+/* ===== Admin Poster Uploader, Inline Price Editor & Owner User Management ===== */
+.admin-poster-uploader {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: #141414;
+  border: 1px solid #2f2f2f;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.admin-poster-preview {
+  width: 68px;
+  height: 98px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #222;
+  flex-shrink: 0;
+}
+
+.admin-movie-row {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+}
+
+.admin-movie-row-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-movie-thumb {
+  width: 48px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+  background: #222;
+}
+
+.admin-inline-editor {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #333;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-user-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+}
+
+/* ===== Stripe Checkout Box ===== */
+.stripe-checkout-box {
+  background: #141414;
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stripe-checkout-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #fff;
+  font-size: 0.86rem;
+}
+
+.stripe-charge-note {
+  color: var(--para-color);
+  font-size: 0.82rem;
+}
+
+.stripe-charge-note strong {
+  color: #fff;
+}
+
+.stripe-element-wrap {
+  padding: 8px;
+  border-radius: 8px;
+  background: #1a1a1a;
+  border: 1px solid #2c2c2c;
+}
+
+.stripe-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .header-user-name {
+    display: none;
+  }
+}

@@ -1,8 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useCinema } from '../context/CinemaContext';
-import { formatMoney } from '../services/api';
-
-const FALLBACK_POSTER = `${import.meta.env.BASE_URL || '/cenima-website/'}posters/fallback.svg`;
+import { formatMoney, resolvePosterUrl, handlePosterError } from '../services/api';
 
 export default function MovieCard({
   movie,
@@ -19,7 +17,7 @@ export default function MovieCard({
     showtimes.length > 0
       ? Math.min(...showtimes.map((s) => s.base_price_cents))
       : null;
-  const currency = showtimes[0]?.currency || 'SAR';
+  const currency = showtimes[0]?.currency || movie.currency || 'IQD';
 
   const activeShowtime =
     showtimes.find((s) => s.id === selectedShowtimeId) || showtimes[0] || null;
@@ -38,14 +36,12 @@ export default function MovieCard({
 
         <Link to={`/movie-details?slug=${encodeURIComponent(movie.slug)}`}>
           <img
-            src={movie.poster_url || FALLBACK_POSTER}
+            src={resolvePosterUrl(movie.poster_url)}
             alt={title}
             loading="lazy"
             width="400"
             height="600"
-            onError={(e) => {
-              e.currentTarget.src = FALLBACK_POSTER;
-            }}
+            onError={handlePosterError}
           />
         </Link>
       </div>

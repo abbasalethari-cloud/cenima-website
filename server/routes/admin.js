@@ -9,7 +9,7 @@ import { hasOverlappingShowtime } from '../services/schedule.js';
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 2 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024 },
 });
 
 function detectImageExtension(buffer) {
@@ -59,19 +59,22 @@ export function createAdminRouter(db, auth) {
 
   const movieSchema = z.object({
     title_en: z.string().trim().min(2).max(120),
-    title_ar: z.string().trim().min(2).max(120),
-    description_en: z.string().trim().min(5).max(1000),
-    description_ar: z.string().trim().min(5).max(1000),
-    poster_url: z.string().trim().min(1).max(300),
-    cover_url: z.string().trim().min(1).max(300).optional(),
+    title_ar: z.string().trim().min(1).max(120).optional(),
+    description_en: z.string().trim().min(2).max(1000),
+    description_ar: z.string().trim().min(2).max(1000).optional(),
+    poster_url: z.string().trim().max(2048).optional().nullable(),
+    cover_url: z.string().trim().max(2048).optional().nullable(),
     duration_minutes: z.number().int().min(30).max(360),
     language: z.string().trim().min(2).max(40),
     subtitle_language: z.string().trim().min(2).max(40),
     genres: z.array(z.string().trim().min(1).max(40)).min(1).max(6),
     age_rating: z.string().trim().min(1).max(10),
     cast_note: z.string().trim().max(200).optional().default(''),
+    default_price_cents: z.number().int().min(100).max(100000000).optional(),
     is_active: z.boolean().optional().default(true),
   });
+
+  const fallbackPosterUrl = `${config.basePath}/posters/fallback.svg`;
 
   router.post('/movies', (req, res) => {
     const parsed = movieSchema.safeParse(req.body);
@@ -79,55 +82,96 @@ export function createAdminRouter(db, auth) {
       return res.status(400).json({ error: 'Invalid movie fields', details: parsed.error.flatten() });
     }
     const d = parsed.data;
-    const slug = `${d.title_en.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${generateOpaqueToken(3)}`;
+    const slug = `${d.title_en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'movie'}-${generateOpaqueToken(3)}`;
+    const posterUrl = d.poster_url && d.poster_url.trim() ? d.poster_url.trim() : fallbackPosterUrl;
+    const coverUrl = d.cover_url && d.cover_url.trim() ? d.cover_url.trim() : posterUrl;
+    const defaultPrice = d.default_price_cents ?? (config.currency === 'IQD' ? 1500000 : 1500);
     const result = db.prepare(`
-      INSERT INTO movies (slug, title_en, title_ar, description_en, description_ar, poster_url, cover_url, duration_minutes, language, subtitle_language, genres_json, age_rating, cast_note, is_active)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO movies (slug, title_en, title_ar, description_en, description_ar, poster_url, cover_url, duration_minutes, language, subtitle_language, genres_json, age_rating, cast_note, default_price_cents, is_active)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
-      slug, d.title_en, d.title_ar, d.description_en, d.description_ar,
-      d.poster_url, d.cover_url || d.poster_url, d.duration_minutes,
+      slug, d.title_en, d.title_ar || d.title_en, d.description_en, d.description_ar || d.description_en,
+      posterUrl, coverUrl, d.duration_minutes,
       d.language, d.subtitle_language, JSON.stringify(d.genres),
-      d.age_rating, d.cast_note, d.is_active ? 1 : 0
+      d.age_rating, d.cast_note, defaultPrice, d.is_active ? 1 : 0
     );
-    logAudit(req.user.id, 'CREATE_MOVIE', 'movie', result.lastInsertRowid, { title_en: d.title_en });
-    res.status(201).json({ id: result.lastInsertRowid, slug });
+    logAudit(req.user.id, 'CREATE_MOVIE', 'movie', result.lastInsertRowid, {
+      title_en: d.title_en,
+      poster_url: posterUrl,
+      default_price_cents: defaultPrice,
+    });
+    res.status(201).json({
+      id: result.lastInsertRowid,
+      slug,
+      poster_url: posterUrl,
+      default_price_cents: defaultPrice,
+    });
+  });
+
+  const updateMovieSchema = movieSchema.partial().extend({
+    syncShowtimes: z.boolean().optional(),
   });
 
   router.patch('/movies/:id', (req, res) => {
     const id = Number(req.params.id);
-    const parsed = movieSchema.partial().safeParse(req.body);
+    const parsed = updateMovieSchema.safeParse(req.body);
     if (!Number.isInteger(id) || !parsed.success) {
-      return res.status(400).json({ error: 'Invalid movie update payload' });
+      return res.status(400).json({ error: 'Invalid movie update payload', details: parsed.error?.flatten() });
     }
     const existing = db.prepare('SELECT * FROM movies WHERE id = ?').get(id);
     if (!existing) return res.status(404).json({ error: 'Movie not found' });
 
     const d = parsed.data;
+    const nextPosterUrl =
+      d.poster_url !== undefined
+        ? (d.poster_url && d.poster_url.trim() ? d.poster_url.trim() : fallbackPosterUrl)
+        : existing.poster_url;
+    const nextCoverUrl =
+      d.cover_url !== undefined
+        ? (d.cover_url && d.cover_url.trim() ? d.cover_url.trim() : nextPosterUrl)
+        : (d.poster_url !== undefined ? nextPosterUrl : existing.cover_url);
+    const nextPrice = d.default_price_cents ?? existing.default_price_cents;
+
     db.prepare(`
       UPDATE movies SET
         title_en = ?, title_ar = ?, description_en = ?, description_ar = ?,
         poster_url = ?, cover_url = ?, duration_minutes = ?, language = ?,
         subtitle_language = ?, genres_json = ?, age_rating = ?, cast_note = ?,
-        is_active = ?, updated_at = datetime('now')
+        default_price_cents = ?, is_active = ?, updated_at = datetime('now')
       WHERE id = ?
     `).run(
       d.title_en ?? existing.title_en,
       d.title_ar ?? existing.title_ar,
       d.description_en ?? existing.description_en,
       d.description_ar ?? existing.description_ar,
-      d.poster_url ?? existing.poster_url,
-      d.cover_url ?? existing.cover_url,
+      nextPosterUrl,
+      nextCoverUrl,
       d.duration_minutes ?? existing.duration_minutes,
       d.language ?? existing.language,
       d.subtitle_language ?? existing.subtitle_language,
       d.genres ? JSON.stringify(d.genres) : existing.genres_json,
       d.age_rating ?? existing.age_rating,
       d.cast_note ?? existing.cast_note,
+      nextPrice,
       d.is_active !== undefined ? (d.is_active ? 1 : 0) : existing.is_active,
       id
     );
-    logAudit(req.user.id, 'UPDATE_MOVIE', 'movie', id);
-    res.json({ ok: true });
+
+    let updatedShowtimes = 0;
+    if (d.default_price_cents !== undefined && d.syncShowtimes) {
+      const info = db.prepare(`
+        UPDATE showtimes
+        SET base_price_cents = ?
+        WHERE movie_id = ? AND status = 'active' AND start_time_utc > ?
+      `).run(nextPrice, id, new Date().toISOString());
+      updatedShowtimes = info.changes;
+    }
+
+    logAudit(req.user.id, 'UPDATE_MOVIE', 'movie', id, {
+      default_price_cents: nextPrice,
+      synced_showtimes: updatedShowtimes,
+    });
+    res.json({ ok: true, poster_url: nextPosterUrl, default_price_cents: nextPrice, updatedShowtimes });
   });
 
   // Schedules
@@ -227,7 +271,7 @@ export function createAdminRouter(db, auth) {
   router.get('/showtimes', (req, res) => {
     const scheduleId = req.query.scheduleId ? Number(req.query.scheduleId) : null;
     let sql = `
-      SELECT s.*, m.title_en, m.title_ar, h.name_en AS hall_name_en, b.name_en AS branch_name_en,
+      SELECT s.*, m.title_en, m.title_ar, m.poster_url, h.name_en AS hall_name_en, b.name_en AS branch_name_en,
              (SELECT COUNT(*) FROM bookings bk WHERE bk.showtime_id = s.id AND bk.status = 'confirmed') AS confirmed_bookings
       FROM showtimes s
       JOIN movies m ON m.id = s.movie_id
@@ -254,7 +298,7 @@ export function createAdminRouter(db, auth) {
     format: z.enum(['2D', '3D', 'IMAX']).default('2D'),
     language: z.string().trim().min(2).max(40),
     subtitle_language: z.string().trim().min(2).max(40),
-    base_price_cents: z.number().int().min(100).max(100000),
+    base_price_cents: z.number().int().min(100).max(100000000),
   });
 
   router.post('/showtimes', (req, res) => {
@@ -300,6 +344,70 @@ export function createAdminRouter(db, auth) {
     res.status(201).json({ id, start_time_utc: startDt.toISOString(), end_time_utc: endDt.toISOString() });
   });
 
+  const updateShowtimeSchema = z.object({
+    base_price_cents: z.number().int().min(100).max(100000000).optional(),
+    format: z.enum(['2D', '3D', 'IMAX']).optional(),
+    show_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    display_time_local: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+    timezone_offset: z.string().regex(/^[+-]\d{2}:\d{2}$/).optional().default('+03:00'),
+  });
+
+  router.patch('/showtimes/:id', (req, res) => {
+    const id = Number(req.params.id);
+    const parsed = updateShowtimeSchema.safeParse(req.body);
+    if (!Number.isInteger(id) || !parsed.success) {
+      return res.status(400).json({ error: 'Invalid showtime update payload' });
+    }
+    const existing = db.prepare('SELECT * FROM showtimes WHERE id = ?').get(id);
+    if (!existing) return res.status(404).json({ error: 'Showtime not found' });
+
+    const d = parsed.data;
+    const nextDate = d.show_date ?? existing.show_date;
+    const nextTime = d.display_time_local ?? existing.display_time_local;
+    let nextStartUtc = existing.start_time_utc;
+    let nextEndUtc = existing.end_time_utc;
+
+    if (d.show_date !== undefined || d.display_time_local !== undefined) {
+      const movie = db.prepare('SELECT * FROM movies WHERE id = ?').get(existing.movie_id);
+      const hall = db.prepare('SELECT * FROM halls WHERE id = ?').get(existing.hall_id);
+      const startDt = new Date(`${nextDate}T${nextTime}:00${d.timezone_offset}`);
+      if (Number.isNaN(startDt.getTime())) {
+        return res.status(400).json({ error: 'Invalid show date or time' });
+      }
+      const endDt = new Date(startDt.getTime() + (movie.duration_minutes + hall.cleaning_minutes) * 60 * 1000);
+      const conflict = hasOverlappingShowtime(db, {
+        hallId: existing.hall_id,
+        startUtc: startDt.toISOString(),
+        endUtc: endDt.toISOString(),
+        excludeShowtimeId: id,
+      });
+      if (conflict) {
+        return res.status(409).json({
+          error: `Hall time conflict with existing showtime #${conflict.id} (${conflict.display_time_local})`,
+        });
+      }
+      nextStartUtc = startDt.toISOString();
+      nextEndUtc = endDt.toISOString();
+    }
+
+    const nextPrice = d.base_price_cents ?? existing.base_price_cents;
+    const nextFormat = d.format ?? existing.format;
+
+    db.prepare(`
+      UPDATE showtimes
+      SET show_date = ?, display_time_local = ?, start_time_utc = ?, end_time_utc = ?, format = ?, base_price_cents = ?
+      WHERE id = ?
+    `).run(nextDate, nextTime, nextStartUtc, nextEndUtc, nextFormat, nextPrice, id);
+
+    logAudit(req.user.id, 'UPDATE_SHOWTIME', 'showtime', id, {
+      base_price_cents: nextPrice,
+      show_date: nextDate,
+      display_time_local: nextTime,
+      format: nextFormat,
+    });
+    res.json({ ok: true, base_price_cents: nextPrice });
+  });
+
   router.delete('/showtimes/:id', (req, res) => {
     const id = Number(req.params.id);
     const forceRefund = req.query.forceCancelWithRefund === 'true';
@@ -335,6 +443,48 @@ export function createAdminRouter(db, auth) {
       db.exec('ROLLBACK');
       throw err;
     }
+  });
+
+  // Owner-only Role Management
+  router.get('/users', auth.requireOwner, (_req, res) => {
+    const users = db.prepare(`
+      SELECT id, email, name, role, created_at
+      FROM users
+      ORDER BY CASE role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 ELSE 2 END, id ASC
+    `).all();
+    res.json({ users });
+  });
+
+  const updateRoleSchema = z.object({
+    role: z.enum(['admin', 'user']),
+  });
+
+  router.patch('/users/:id/role', auth.requireOwner, (req, res) => {
+    const targetId = Number(req.params.id);
+    const parsed = updateRoleSchema.safeParse(req.body);
+    if (!Number.isInteger(targetId) || !parsed.success) {
+      return res.status(400).json({ error: 'Invalid role update request' });
+    }
+    const target = db.prepare('SELECT id, email, name, role FROM users WHERE id = ?').get(targetId);
+    if (!target) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    if (target.role === 'owner') {
+      return res.status(403).json({ error: 'Cannot modify owner account role' });
+    }
+    const newRole = parsed.data.role;
+    db.prepare(`UPDATE users SET role = ?, token_version = token_version + 1 WHERE id = ?`).run(
+      newRole,
+      targetId
+    );
+    logAudit(
+      req.user.id,
+      newRole === 'admin' ? 'GRANT_ADMIN' : 'REVOKE_ADMIN',
+      'user',
+      targetId,
+      { email: target.email, previousRole: target.role, newRole }
+    );
+    res.json({ user: { id: target.id, email: target.email, name: target.name, role: newRole } });
   });
 
   // Promo Codes

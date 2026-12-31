@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useCinema } from '../context/CinemaContext';
 
 export default function Header() {
@@ -12,9 +12,16 @@ export default function Header() {
     },
   ]);
   const [chatInput, setChatInput] = useState('');
-  const { favorites, user } = useCinema();
+  const { favorites, user, isAdminOrOwner, logout } = useCinema();
+  const navigate = useNavigate();
 
   const closeMenu = () => setMenuOpen(false);
+
+  const handleLogout = async () => {
+    closeMenu();
+    await logout();
+    navigate('/');
+  };
 
   const handleSendChat = (e) => {
     e.preventDefault();
@@ -31,6 +38,9 @@ export default function Header() {
     ]);
     setChatInput('');
   };
+
+  const roleLabel =
+    user?.role === 'owner' ? 'Owner' : user?.role === 'admin' ? 'Admin' : 'User';
 
   return (
     <>
@@ -60,12 +70,33 @@ export default function Header() {
           <NavLink to="/seat-layout" onClick={closeMenu}>
             Seat layout
           </NavLink>
-          <NavLink to="/admin" onClick={closeMenu}>
-            {user?.role === 'admin' ? 'Admin' : 'Cinema Admin'}
-          </NavLink>
+          {isAdminOrOwner && (
+            <NavLink to="/admin" onClick={closeMenu}>
+              {user?.role === 'owner' ? 'Owner Panel' : 'Admin Panel'}
+            </NavLink>
+          )}
         </ul>
 
-        <div className="head-btn">
+        <div className="head-btn header-actions">
+          {user ? (
+            <div className="header-user-pill">
+              <span className={`role-chip role-${user.role}`}>{roleLabel}</span>
+              <span className="header-user-name">{user.name}</span>
+              <button
+                type="button"
+                className="header-logout-btn"
+                onClick={handleLogout}
+                title="Sign Out"
+              >
+                <i className="bx bx-log-out"></i>
+              </button>
+            </div>
+          ) : (
+            <Link to="/auth" className="header-signin-link" onClick={closeMenu}>
+              Sign In
+            </Link>
+          )}
+
           <button
             type="button"
             className="nav-btn"

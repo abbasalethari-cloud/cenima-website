@@ -59,6 +59,7 @@ export const fallbackMovies = [
     genres: ['Science Fiction', 'Adventure'],
     age_rating: 'PG-13',
     cast_note: 'Original Cinema Feature',
+    default_price_cents: 1500000,
     is_active: 1,
   },
   {
@@ -205,6 +206,7 @@ function buildDefaultDemoShowtimes() {
     const m1 = movies[i % movies.length];
     const m2 = movies[(i + 1) % movies.length];
     showtimes.push({
+      ...m1,
       id: idCounter++,
       movie_id: m1.id,
       movie_slug: m1.slug,
@@ -215,9 +217,8 @@ function buildDefaultDemoShowtimes() {
       format: 'IMAX',
       language: m1.language,
       subtitle_language: m1.subtitle_language,
-      base_price_cents: 1500000,
+      base_price_cents: m1.default_price_cents || 1500000,
       currency: 'IQD',
-      ...m1,
       branch_name_en: fallbackBranches[0].name_en,
       branch_name_ar: fallbackBranches[0].name_ar,
       hall_name_en: fallbackHalls[0].name_en,
@@ -227,6 +228,7 @@ function buildDefaultDemoShowtimes() {
       available_seats_count: 54,
     });
     showtimes.push({
+      ...m2,
       id: idCounter++,
       movie_id: m2.id,
       movie_slug: m2.slug,
@@ -237,9 +239,8 @@ function buildDefaultDemoShowtimes() {
       format: '2D',
       language: m2.language,
       subtitle_language: m2.subtitle_language,
-      base_price_cents: 1200000,
+      base_price_cents: m2.default_price_cents || 1200000,
       currency: 'IQD',
-      ...m2,
       branch_name_en: fallbackBranches[0].name_en,
       branch_name_ar: fallbackBranches[0].name_ar,
       hall_name_en: fallbackHalls[1].name_en,

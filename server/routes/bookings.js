@@ -1,4 +1,5 @@
 import express from 'express';
+import Stripe from 'stripe';
 import { z } from 'zod';
 import { config } from '../config.js';
 import { releaseExpiredBookings } from '../db.js';
@@ -10,6 +11,41 @@ import {
   verifyWebhookSignature,
 } from '../security.js';
 import { calculateServerPricing } from '../services/pricing.js';
+
+let cachedStripe = null;
+let cachedStripeKey = null;
+
+function getStripeClient() {
+  if (!config.stripeSecretKey) return null;
+  if (cachedStripe && cachedStripeKey === config.stripeSecretKey) return cachedStripe;
+  cachedStripe = new Stripe(config.stripeSecretKey);
+  cachedStripeKey = config.stripeSecretKey;
+  return cachedStripe;
+}
+
+export function computeStripeCharge(booking) {
+  const stripeCurrency = (config.stripeCurrency || 'usd').toLowerCase();
+  const bookingCurrency = String(booking.currency || 'IQD').toUpperCase();
+  if (bookingCurrency.toLowerCase() === stripeCurrency) {
+    return {
+      amount: Math.max(50, Math.round(Number(booking.total_cents))),
+      currency: stripeCurrency,
+    };
+  }
+  if (bookingCurrency === 'IQD' && stripeCurrency !== 'iqd') {
+    const rate = config.iqdToStripeRate > 0 ? config.iqdToStripeRate : 1310;
+    const dinars = Number(booking.total_cents) / 100;
+    const convertedMinor = Math.round((dinars / rate) * 100);
+    return {
+      amount: Math.max(50, convertedMinor),
+      currency: stripeCurrency,
+    };
+  }
+  return {
+    amount: Math.max(50, Math.round(Number(booking.total_cents))),
+    currency: stripeCurrency,
+  };
+}
 
 export function createBookingsRouter(db, auth) {
   const router = express.Router();
@@ -210,7 +246,7 @@ export function createBookingsRouter(db, auth) {
       return res.status(404).json({ error: 'Booking not found' });
     }
 
-    const isAdmin = req.user?.role === 'admin';
+    const isAdmin = req.user?.role === 'admin' || req.user?.role === 'owner';
     const isOwner = req.user && booking.user_id === req.user.id;
     const hasGuestToken = accessToken && sha256(accessToken) === booking.access_token_hash;
 
@@ -248,7 +284,7 @@ export function createBookingsRouter(db, auth) {
     issuerBank: z.string().trim().max(40).optional(),
   });
 
-  router.post('/payments/create-intent', bookingLimiter, auth.optionalAuth, (req, res) => {
+  router.post('/payments/create-intent', bookingLimiter, auth.optionalAuth, async (req, res) => {
     releaseExpiredBookings(db);
     const parsed = paymentIntentSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -272,11 +308,89 @@ export function createBookingsRouter(db, auth) {
     const existingAttempt = db
       .prepare('SELECT * FROM payment_attempts WHERE idempotency_key = ?')
       .get(idempotencyKey);
+
+    if (config.paymentMode === 'stripe') {
+      const stripe = getStripeClient();
+      if (!stripe) {
+        return res.status(503).json({
+          error: 'Stripe secret key is not configured on the server. Add STRIPE_SECRET_KEY to .env.',
+        });
+      }
+      if (!config.stripePublishableKey) {
+        return res.status(503).json({
+          error: 'Stripe publishable key is not configured on the server. Add STRIPE_PUBLISHABLE_KEY to .env.',
+        });
+      }
+
+      try {
+        if (existingAttempt && existingAttempt.provider === 'stripe') {
+          const existingPi = await stripe.paymentIntents.retrieve(existingAttempt.provider_intent_id);
+          return res.json({
+            intentId: existingPi.id,
+            clientSecret: existingPi.client_secret,
+            publishableKey: config.stripePublishableKey,
+            amountCents: existingAttempt.amount_cents,
+            currency: existingAttempt.currency,
+            displayTotalCents: booking.total_cents,
+            displayCurrency: booking.currency,
+            mode: 'stripe',
+            idempotentReplay: true,
+          });
+        }
+
+        const charge = computeStripeCharge(booking);
+        const pi = await stripe.paymentIntents.create(
+          {
+            amount: charge.amount,
+            currency: charge.currency,
+            automatic_payment_methods: { enabled: true },
+            metadata: {
+              bookingId: String(booking.id),
+              bookingRef: booking.booking_ref,
+              displayTotalCents: String(booking.total_cents),
+              displayCurrency: String(booking.currency),
+            },
+          },
+          { idempotencyKey }
+        );
+
+        db.prepare(`
+          INSERT INTO payment_attempts (booking_id, provider, provider_intent_id, idempotency_key, amount_cents, currency, card_brand, issuer_bank, status)
+          VALUES (?, 'stripe', ?, ?, ?, ?, ?, ?, 'created')
+        `).run(
+          booking.id,
+          pi.id,
+          idempotencyKey,
+          charge.amount,
+          charge.currency.toUpperCase(),
+          cardBrand || null,
+          issuerBank || null
+        );
+
+        return res.json({
+          intentId: pi.id,
+          clientSecret: pi.client_secret,
+          publishableKey: config.stripePublishableKey,
+          amountCents: charge.amount,
+          currency: charge.currency.toUpperCase(),
+          displayTotalCents: booking.total_cents,
+          displayCurrency: booking.currency,
+          mode: 'stripe',
+        });
+      } catch (err) {
+        return res.status(502).json({
+          error: err.message || 'Failed to initialize Stripe payment intent',
+        });
+      }
+    }
+
     if (existingAttempt) {
       return res.json({
         intentId: existingAttempt.provider_intent_id,
         amountCents: existingAttempt.amount_cents,
         currency: existingAttempt.currency,
+        displayTotalCents: booking.total_cents,
+        displayCurrency: booking.currency,
         mode: config.paymentMode,
         idempotentReplay: true,
       });
@@ -301,8 +415,109 @@ export function createBookingsRouter(db, auth) {
       intentId,
       amountCents: booking.total_cents,
       currency: booking.currency,
+      displayTotalCents: booking.total_cents,
+      displayCurrency: booking.currency,
       mode: config.paymentMode,
     });
+  });
+
+  // Backend verification endpoint for Stripe Payment Element (never trusts client status blindly)
+  const verifyStripeSchema = z.object({
+    bookingRef: z.string().trim().min(4),
+    intentId: z.string().trim().min(5),
+    accessToken: z.string().trim().min(10).optional(),
+  });
+
+  router.post('/payments/verify-stripe', bookingLimiter, auth.optionalAuth, async (req, res) => {
+    const parsed = verifyStripeSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid payment verification payload' });
+    }
+    const stripe = getStripeClient();
+    if (!stripe) {
+      return res.status(503).json({ error: 'Stripe is not configured on the server' });
+    }
+
+    const { bookingRef, intentId, accessToken } = parsed.data;
+    const booking = db.prepare('SELECT * FROM bookings WHERE booking_ref = ?').get(bookingRef);
+    if (!booking) return res.status(404).json({ error: 'Booking not found' });
+
+    const isOwner = req.user && booking.user_id === req.user.id;
+    const hasToken = accessToken && sha256(accessToken) === booking.access_token_hash;
+    if (!isOwner && !hasToken) {
+      return res.status(403).json({ error: 'Unauthorized booking access' });
+    }
+
+    try {
+      const pi = await stripe.paymentIntents.retrieve(intentId, {
+        expand: ['latest_charge'],
+      });
+      if (pi.metadata?.bookingRef !== booking.booking_ref) {
+        return res.status(403).json({ error: 'PaymentIntent does not match this booking' });
+      }
+      if (pi.status !== 'succeeded') {
+        return res.status(400).json({
+          error: `Payment not completed yet (status: ${pi.status})`,
+          status: pi.status,
+        });
+      }
+
+      const cardDetails = pi.latest_charge?.payment_method_details?.card || null;
+      const result = finalizePaymentOutcome(db, {
+        eventId: `verify_${pi.id}`,
+        eventType: 'payment_intent.succeeded',
+        intentId: pi.id,
+        amountCents: pi.amount,
+        currency: pi.currency.toUpperCase(),
+        cardBrand: cardDetails?.brand || null,
+        last4: cardDetails?.last4 || null,
+      });
+
+      return res.status(result.status).json({
+        ...result.body,
+        verified: true,
+        paymentStatus: 'paid',
+      });
+    } catch (err) {
+      return res.status(502).json({ error: err.message || 'Unable to verify payment with Stripe' });
+    }
+  });
+
+  // Real Stripe Webhook Endpoint (uses raw request body mounted in server/app.js)
+  router.post('/webhooks/stripe', (req, res) => {
+    const stripe = getStripeClient();
+    const sig = req.get('stripe-signature');
+    if (!stripe || !config.stripeWebhookSecret) {
+      return res.status(503).json({ error: 'Stripe webhook is not configured on the server' });
+    }
+    if (!sig) {
+      return res.status(400).json({ error: 'Missing stripe-signature header' });
+    }
+
+    let event;
+    try {
+      event = stripe.webhooks.constructEvent(req.body, sig, config.stripeWebhookSecret);
+    } catch (err) {
+      return res.status(400).json({ error: `Invalid Stripe webhook signature: ${err.message}` });
+    }
+
+    if (event.type === 'payment_intent.succeeded' || event.type === 'payment_intent.payment_failed') {
+      const pi = event.data.object;
+      const cardDetails = pi.charges?.data?.[0]?.payment_method_details?.card || null;
+      const result = finalizePaymentOutcome(db, {
+        eventId: event.id,
+        eventType: event.type,
+        intentId: pi.id,
+        amountCents: pi.amount,
+        currency: String(pi.currency || '').toUpperCase(),
+        cardBrand: cardDetails?.brand || null,
+        last4: cardDetails?.last4 || null,
+        failureReason: pi.last_payment_error?.message || null,
+      });
+      return res.status(result.status).json(result.body);
+    }
+
+    return res.status(200).json({ ok: true, ignored: event.type });
   });
 
   // Mock Payment Element completion endpoint: builds a signed webhook event internally and routes it through the exact same webhook verifier
@@ -373,17 +588,48 @@ export function processSignedWebhook(db, rawBody, signatureHeader) {
     return { status: 400, body: { error: 'Incomplete webhook event' } };
   }
 
-  // Prevent duplicate webhook processing
+  return finalizePaymentOutcome(db, {
+    eventId: event.eventId,
+    eventType: event.eventType,
+    intentId: event.intentId,
+    amountCents: event.amountCents,
+    currency: event.currency,
+    cardBrand: event.cardBrand || null,
+    issuerBank: event.issuerBank || null,
+    last4: event.last4 || null,
+    failureReason: event.failureReason || null,
+  });
+}
+
+export function finalizePaymentOutcome(
+  db,
+  {
+    eventId,
+    eventType,
+    intentId,
+    amountCents,
+    currency,
+    cardBrand = null,
+    issuerBank = null,
+    last4 = null,
+    failureReason = null,
+  }
+) {
+  if (!eventId || !intentId || !eventType) {
+    return { status: 400, body: { error: 'Incomplete payment event' } };
+  }
+
+  // Prevent duplicate event processing
   const alreadyProcessed = db
     .prepare('SELECT id FROM webhook_events WHERE event_id = ?')
-    .get(event.eventId);
+    .get(eventId);
   if (alreadyProcessed) {
     return { status: 200, body: { ok: true, duplicate: true } };
   }
 
   const attempt = db
     .prepare('SELECT * FROM payment_attempts WHERE provider_intent_id = ?')
-    .get(event.intentId);
+    .get(intentId);
   if (!attempt) {
     return { status: 404, body: { error: 'Payment attempt not found' } };
   }
@@ -396,19 +642,23 @@ export function processSignedWebhook(db, rawBody, signatureHeader) {
   db.exec('BEGIN IMMEDIATE');
   try {
     db.prepare('INSERT INTO webhook_events (event_id, event_type) VALUES (?, ?)').run(
-      event.eventId,
-      event.eventType
+      eventId,
+      eventType
     );
 
-    if (event.eventType === 'payment_intent.succeeded') {
-      if (event.amountCents !== booking.total_cents || event.currency !== booking.currency) {
+    if (eventType === 'payment_intent.succeeded') {
+      const normalizedCurrency = String(currency || '').toUpperCase();
+      if (
+        Number(amountCents) !== Number(attempt.amount_cents) ||
+        normalizedCurrency !== String(attempt.currency || '').toUpperCase()
+      ) {
         db.exec('ROLLBACK');
         return { status: 400, body: { error: 'Payment amount or currency mismatch' } };
       }
 
       if (booking.status !== 'pending') {
         db.exec('COMMIT');
-        return { status: 200, body: { ok: true, note: `Booking already ${booking.status}` } };
+        return { status: 200, body: { ok: true, bookingRef: booking.booking_ref, note: `Booking already ${booking.status}` } };
       }
 
       // Verify card eligibility on server if promo code has card restrictions
@@ -416,7 +666,7 @@ export function processSignedWebhook(db, rawBody, signatureHeader) {
         const promo = db.prepare('SELECT * FROM promo_codes WHERE id = ?').get(booking.promo_code_id);
         if (promo?.eligible_card_brands_json) {
           const brands = JSON.parse(promo.eligible_card_brands_json).map((b) => b.toLowerCase());
-          if (brands.length > 0 && (!event.cardBrand || !brands.includes(event.cardBrand.toLowerCase()))) {
+          if (brands.length > 0 && (!cardBrand || !brands.includes(cardBrand.toLowerCase()))) {
             db.prepare(`UPDATE payment_attempts SET status = 'failed', failure_reason = ? WHERE id = ?`).run(
               'Card brand not eligible for applied promo code',
               attempt.id
@@ -443,7 +693,7 @@ export function processSignedWebhook(db, rawBody, signatureHeader) {
 
       db.prepare(
         `UPDATE payment_attempts SET status = 'succeeded', card_brand = ?, issuer_bank = ?, last4 = ? WHERE id = ?`
-      ).run(event.cardBrand || null, event.issuerBank || null, event.last4 || null, attempt.id);
+      ).run(cardBrand, issuerBank, last4, attempt.id);
 
       db.prepare(
         `UPDATE bookings SET status = 'confirmed', payment_status = 'paid' WHERE id = ? AND status = 'pending'`
@@ -452,10 +702,10 @@ export function processSignedWebhook(db, rawBody, signatureHeader) {
       db.prepare(
         `UPDATE booking_seats SET status = 'confirmed' WHERE booking_id = ? AND status = 'locked'`
       ).run(booking.id);
-    } else if (event.eventType === 'payment_intent.payment_failed') {
+    } else if (eventType === 'payment_intent.payment_failed') {
       db.prepare(
         `UPDATE payment_attempts SET status = 'failed', failure_reason = ? WHERE id = ?`
-      ).run(event.failureReason || 'Card declined', attempt.id);
+      ).run(failureReason || 'Card declined', attempt.id);
       db.prepare(
         `UPDATE bookings SET status = 'cancelled', payment_status = 'failed' WHERE id = ? AND status = 'pending'`
       ).run(booking.id);

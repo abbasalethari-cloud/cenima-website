@@ -4,6 +4,44 @@ const DEFAULT_BASE =
     ? 'http://localhost:4000/api'
     : '');
 
+const BASE_PATH = import.meta.env.BASE_URL || '/cenima-website/';
+
+export const API_BASE_URL = DEFAULT_BASE;
+export const API_ORIGIN = DEFAULT_BASE ? DEFAULT_BASE.replace(/\/api\/?$/, '') : '';
+export const FALLBACK_POSTER = `${BASE_PATH}posters/fallback.svg`;
+
+export function resolvePosterUrl(url) {
+  if (!url || typeof url !== 'string') return FALLBACK_POSTER;
+  const trimmed = url.trim();
+  if (!trimmed) return FALLBACK_POSTER;
+  if (/^(https?:\/\/|data:image\/|blob:)/i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('/uploads/')) {
+    return API_ORIGIN ? `${API_ORIGIN}${trimmed}` : FALLBACK_POSTER;
+  }
+  if (trimmed.startsWith('/posters/') || trimmed.startsWith('posters/')) {
+    return `${BASE_PATH}${trimmed.replace(/^\/+/, '')}`;
+  }
+  return trimmed;
+}
+
+export function handlePosterError(e) {
+  if (!e?.currentTarget) return;
+  if (e.currentTarget.dataset.fallbackApplied === '1') return;
+  e.currentTarget.dataset.fallbackApplied = '1';
+  e.currentTarget.src = FALLBACK_POSTER;
+}
+
+export function centsToInputValue(cents, currency = 'IQD') {
+  const num = Number(cents || 0) / 100;
+  return currency === 'IQD' ? String(Math.round(num)) : num.toFixed(2);
+}
+
+export function inputValueToCents(value, currency = 'IQD') {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  return currency === 'IQD' ? Math.round(num) * 100 : Math.round(num * 100);
+}
+
 function getCookie(name) {
   const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
   return match ? decodeURIComponent(match[1]) : '';

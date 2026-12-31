@@ -27,6 +27,7 @@ const isValidDemoBooking = (item) =>
 export function CinemaProvider({ children }) {
   const [lang, setLang] = useState(() => localStorage.getItem('cinema_lang') || 'en');
   const [apiOnline, setApiOnline] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [favorites, setFavorites] = useState(() => readSafeArray('favMoviesV2', isValidFav));
   const [guestRefs, setGuestRefs] = useState(() => readSafeArray('guestBookingRefs', isValidGuestRef));
@@ -51,6 +52,7 @@ export function CinemaProvider({ children }) {
   }, [demoBookings]);
 
   const refreshAuth = useCallback(async () => {
+    setAuthLoading(true);
     try {
       await apiRequest('/health');
       setApiOnline(true);
@@ -59,6 +61,8 @@ export function CinemaProvider({ children }) {
     } catch {
       setApiOnline(false);
       setUser(null);
+    } finally {
+      setAuthLoading(false);
     }
   }, []);
 
@@ -143,6 +147,9 @@ export function CinemaProvider({ children }) {
 
   const t = (ar, en) => (lang === 'ar' ? ar : en);
 
+  const isOwner = user?.role === 'owner';
+  const isAdminOrOwner = user?.role === 'admin' || user?.role === 'owner';
+
   return (
     <CinemaContext.Provider
       value={{
@@ -150,7 +157,10 @@ export function CinemaProvider({ children }) {
         setLang,
         t,
         apiOnline,
+        authLoading,
         user,
+        isOwner,
+        isAdminOrOwner,
         login,
         register,
         logout,

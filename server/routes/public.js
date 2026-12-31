@@ -10,6 +10,7 @@ import {
   promoLimiter,
 } from '../security.js';
 import { releaseExpiredBookings } from '../db.js';
+import { config } from '../config.js';
 import { calculateServerPricing } from '../services/pricing.js';
 
 export function createPublicRouter(db, auth) {
@@ -36,8 +37,9 @@ export function createPublicRouter(db, auth) {
       return res.status(409).json({ error: 'Email already registered' });
     }
     const passwordHash = hashPassword(parsed.data.password);
+    // Always force public registrations to standard 'user' role (ignore any role field in request body)
     const result = db
-      .prepare(`INSERT INTO users (email, name, password_hash, role) VALUES (?, ?, ?, 'customer')`)
+      .prepare(`INSERT INTO users (email, name, password_hash, role) VALUES (?, ?, ?, 'user')`)
       .run(email, parsed.data.name, passwordHash);
 
     const user = db.prepare('SELECT id, email, name, role, token_version FROM users WHERE id = ?').get(result.lastInsertRowid);
@@ -101,13 +103,28 @@ export function createPublicRouter(db, auth) {
     });
   });
 
+  router.get('/payments/config', (_req, res) => {
+    res.json({
+      mode: config.paymentMode,
+      stripePublishableKey: config.paymentMode === 'stripe' ? config.stripePublishableKey : null,
+      currency: config.currency,
+      stripeCurrency: config.stripeCurrency,
+      iqdToStripeRate: config.iqdToStripeRate,
+    });
+  });
+
   router.get('/movies', (_req, res) => {
+    const fallbackPoster = `${config.basePath}/posters/fallback.svg`;
     const rows = db
-      .prepare('SELECT * FROM movies WHERE is_active = 1 ORDER BY id ASC')
+      .prepare('SELECT * FROM movies WHERE is_active = 1 ORDER BY id DESC')
       .all();
     res.json({
       movies: rows.map((m) => ({
         ...m,
+        poster_url: m.poster_url || fallbackPoster,
+        cover_url: m.cover_url || m.poster_url || fallbackPoster,
+        default_price_cents: m.default_price_cents ?? (config.currency === 'IQD' ? 1500000 : 1500),
+        currency: config.currency,
         genres: JSON.parse(m.genres_json),
       })),
     });

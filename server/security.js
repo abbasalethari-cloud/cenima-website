@@ -118,14 +118,26 @@ export function createAuthMiddleware(db) {
     if (!user) {
       return res.status(401).json({ error: 'Authentication required' });
     }
-    if (user.role !== 'admin') {
+    if (user.role !== 'admin' && user.role !== 'owner') {
       return res.status(403).json({ error: 'Admin privileges required' });
     }
     req.user = user;
     next();
   }
 
-  return { optionalAuth, requireAuth, requireAdmin };
+  function requireOwner(req, res, next) {
+    const user = extractUser(req);
+    if (!user) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+    if (user.role !== 'owner') {
+      return res.status(403).json({ error: 'Owner privileges required' });
+    }
+    req.user = user;
+    next();
+  }
+
+  return { optionalAuth, requireAuth, requireAdmin, requireOwner };
 }
 
 export function signWebhookPayload(rawBody) {

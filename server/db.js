@@ -17,7 +17,7 @@ export function createDatabase(dbPath = config.dbPath) {
       email TEXT NOT NULL UNIQUE COLLATE NOCASE,
       name TEXT NOT NULL,
       password_hash TEXT NOT NULL,
-      role TEXT NOT NULL CHECK(role IN ('customer', 'admin')) DEFAULT 'customer',
+      role TEXT NOT NULL CHECK(role IN ('user', 'admin', 'owner')) DEFAULT 'user',
       token_version INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
@@ -60,6 +60,7 @@ export function createDatabase(dbPath = config.dbPath) {
       genres_json TEXT NOT NULL,
       age_rating TEXT NOT NULL,
       cast_note TEXT NOT NULL DEFAULT '',
+      default_price_cents INTEGER NOT NULL DEFAULT 1500000,
       is_active INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -185,7 +186,53 @@ export function createDatabase(dbPath = config.dbPath) {
     );
   `);
 
+  runMigrations(db);
+
   return db;
+}
+
+function runMigrations(db) {
+  // Migrate users table from legacy ('customer', 'admin') role constraint to ('user', 'admin', 'owner')
+  const usersSqlRow = db
+    .prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'`)
+    .get();
+  if (usersSqlRow?.sql && (usersSqlRow.sql.includes("'customer'") || !usersSqlRow.sql.includes("'owner'"))) {
+    db.exec('PRAGMA foreign_keys = OFF;');
+    db.exec('BEGIN IMMEDIATE;');
+    try {
+      db.exec(`
+        CREATE TABLE users_new (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+          name TEXT NOT NULL,
+          password_hash TEXT NOT NULL,
+          role TEXT NOT NULL CHECK(role IN ('user', 'admin', 'owner')) DEFAULT 'user',
+          token_version INTEGER NOT NULL DEFAULT 1,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        INSERT INTO users_new (id, email, name, password_hash, role, token_version, created_at)
+        SELECT id, email, name, password_hash,
+               CASE WHEN role = 'customer' THEN 'user' ELSE role END,
+               token_version, created_at
+        FROM users;
+        DROP TABLE users;
+        ALTER TABLE users_new RENAME TO users;
+      `);
+      db.exec('COMMIT;');
+    } catch (err) {
+      db.exec('ROLLBACK;');
+      throw err;
+    } finally {
+      db.exec('PRAGMA foreign_keys = ON;');
+    }
+  }
+
+  // Ensure movies.default_price_cents exists on older databases
+  const movieCols = db.prepare(`PRAGMA table_info(movies)`).all();
+  if (!movieCols.some((c) => c.name === 'default_price_cents')) {
+    const defaultPrice = config.currency === 'IQD' ? 1500000 : 1500;
+    db.exec(`ALTER TABLE movies ADD COLUMN default_price_cents INTEGER NOT NULL DEFAULT ${defaultPrice};`);
+  }
 }
 
 export function releaseExpiredBookings(db) {

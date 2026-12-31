@@ -1,10 +1,11 @@
 import { config } from './config.js';
 import { createDatabase } from './db.js';
-import { seedIfEmpty } from './seed.js';
+import { seedIfEmpty, ensureOwnerAccount } from './seed.js';
 import { createApp } from './app.js';
 
 const db = createDatabase();
-seedIfEmpty(db, process.env.VITE_BASE_PATH || '/cenima-website');
+seedIfEmpty(db, config.basePath);
+ensureOwnerAccount(db);
 
 const app = createApp(db);
 

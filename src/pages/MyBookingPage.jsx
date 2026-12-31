@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCinema } from '../context/CinemaContext';
-import { apiRequest, formatMoney } from '../services/api';
+import { apiRequest, formatMoney, resolvePosterUrl, handlePosterError } from '../services/api';
 import BarcodeSVG from '../components/BarcodeSVG';
-
-const FALLBACK_POSTER = `${import.meta.env.BASE_URL || '/cenima-website/'}posters/fallback.svg`;
 
 export default function MyBookingPage() {
   const { apiOnline, user, guestRefs, demoBookings, cancelDemoBooking } = useCinema();
@@ -107,11 +105,9 @@ export default function MyBookingPage() {
             <div className="ticket-card" key={ticket.booking_ref}>
               <div className="ticket-left">
                 <img
-                  src={ticket.poster_url || FALLBACK_POSTER}
+                  src={resolvePosterUrl(ticket.poster_url)}
                   alt={ticket.title_en}
-                  onError={(e) => {
-                    e.currentTarget.src = FALLBACK_POSTER;
-                  }}
+                  onError={handlePosterError}
                 />
                 <div className="ticket-details">
                   <span className="ticket-badge">
