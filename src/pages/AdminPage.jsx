@@ -641,27 +641,15 @@ export default function AdminPage() {
               </label>
 
               {newMovie.also_schedule && (
-                <>
-                  <div className="promo-row-inline">
-                    <select className="summary-select" value={newMovie.branch_id} onChange={(e) => handleBranchChange(e.target.value, setNewMovie)}>
-                      {branches.map((b) => <option key={b.id} value={b.id}>{b.name_en}</option>)}
-                    </select>
-                    <select className="summary-select" value={newMovie.hall_id} onChange={(e) => setNewMovie({ ...newMovie, hall_id: e.target.value })}>
-                      {halls.filter((h) => String(h.branch_id) === String(newMovie.branch_id)).map((h) => (
-                        <option key={h.id} value={h.id}>{h.name_en}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="promo-row-inline">
-                    <input type="date" value={newMovie.show_date} onChange={(e) => setNewMovie({ ...newMovie, show_date: e.target.value })} />
-                    <input type="time" value={newMovie.display_time_local} onChange={(e) => setNewMovie({ ...newMovie, display_time_local: e.target.value })} />
-                    <select value={newMovie.format} onChange={(e) => setNewMovie({ ...newMovie, format: e.target.value })}>
-                      <option value="2D">2D</option>
-                      <option value="3D">3D</option>
-                      <option value="IMAX">IMAX</option>
-                    </select>
-                  </div>
-                </>
+                <div className="promo-row-inline">
+                  <input type="date" value={newMovie.show_date} onChange={(e) => setNewMovie({ ...newMovie, show_date: e.target.value })} />
+                  <input type="time" value={newMovie.display_time_local} onChange={(e) => setNewMovie({ ...newMovie, display_time_local: e.target.value })} />
+                  <select value={newMovie.format} onChange={(e) => setNewMovie({ ...newMovie, format: e.target.value })}>
+                    <option value="2D">2D</option>
+                    <option value="3D">3D</option>
+                    <option value="IMAX">IMAX</option>
+                  </select>
+                </div>
               )}
 
               <button type="submit" className="confirm-book-btn" style={{ width: '100%' }} disabled={uploadingPoster}>
@@ -786,20 +774,6 @@ export default function AdminPage() {
                     <option key={m.id} value={m.id}>{m.title_en} ({m.duration_minutes}m)</option>
                   ))}
                 </select>
-              </div>
-
-              <div className="summary-field">
-                <label>Branch &amp; Hall:</label>
-                <div className="promo-row-inline">
-                  <select className="summary-select" value={stForm.branch_id} onChange={(e) => handleBranchChange(e.target.value, setStForm)}>
-                    {branches.map((b) => <option key={b.id} value={b.id}>{b.name_en}</option>)}
-                  </select>
-                  <select className="summary-select" value={stForm.hall_id} onChange={(e) => setStForm({ ...stForm, hall_id: e.target.value })}>
-                    {halls.filter((h) => String(h.branch_id) === String(stForm.branch_id)).map((h) => (
-                      <option key={h.id} value={h.id}>{h.name_en}</option>
-                    ))}
-                  </select>
-                </div>
               </div>
 
               <div className="summary-field">
